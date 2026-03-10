@@ -1,0 +1,93 @@
+---
+title: 'Function Calling'
+description: 'Function calling implementation for LLMs'
+---
+
+## Overview
+
+`BaseFnCallModel` extends `BaseChatModel` with function calling capabilities using prompt-based approaches.
+
+## Class Signature
+
+```python
+from qwen_agent.llm.function_calling import BaseFnCallModel
+
+class BaseFnCallModel(BaseChatModel, ABC):
+    def __init__(self, cfg: Optional[Dict] = None)
+```
+
+## Configuration
+
+<ParamField path="fncall_prompt_type" type="str" default="nous">
+  Function calling prompt format: 'qwen' or 'nous'
+</ParamField>
+
+## Function Calling Formats
+
+### Qwen Format
+```python
+llm = get_chat_model({
+    'model': 'qwen-max',
+    'model_type': 'qwen_dashscope',
+    'generate_cfg': {
+        'fncall_prompt_type': 'qwen'
+    }
+})
+```
+
+### Nous Format (Default)
+```python
+llm = get_chat_model({
+    'model': 'custom-model',
+    'model_type': 'oai',
+    'generate_cfg': {
+        'fncall_prompt_type': 'nous'
+    }
+})
+```
+
+## Usage Example
+
+```python
+from qwen_agent.llm import get_chat_model
+from qwen_agent.llm.schema import Message
+
+llm = get_chat_model({
+    'model': 'qwen-max',
+    'model_type': 'qwen_dashscope'
+})
+
+functions = [{
+    'name': 'calculator',
+    'description': 'Perform calculations',
+    'parameters': {
+        'type': 'object',
+        'properties': {
+            'expression': {'type': 'string'}
+        },
+        'required': ['expression']
+    }
+}]
+
+messages = [Message(role='user', content='What is 2+2?')]
+
+for response in llm.chat(messages=messages, functions=functions):
+    if response[-1].function_call:
+        print(f"Function: {response[-1].function_call.name}")
+        print(f"Args: {response[-1].function_call.arguments}")
+```
+
+## Parameters
+
+<ParamField path="parallel_function_calls" type="bool" default="False">
+  Allow multiple function calls in one response
+</ParamField>
+
+<ParamField path="function_choice" type="str" default="auto">
+  Force function calling: 'auto', 'none', or function name
+</ParamField>
+
+## See Also
+
+- [BaseChatModel](/api/base-chat-model)
+- [FnCallAgent](/api/agents/fncall-agent)

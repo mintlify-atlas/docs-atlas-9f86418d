@@ -1,0 +1,412 @@
+---
+title: Installation
+description: Get started with Qwen-Agent by installing the framework and configuring your model service
+---
+
+## Overview
+
+Qwen-Agent is a framework for developing LLM applications based on the instruction following, tool usage, planning, and memory capabilities of Qwen. This guide will walk you through the installation process and initial setup.
+
+## Prerequisites
+
+Before installing Qwen-Agent, ensure you have:
+
+- Python 3.8 or higher (Python 3.10+ required for GUI features)
+- pip package manager
+- (Optional) Docker installed and running for Code Interpreter functionality
+
+## Installation Methods
+
+<Tabs>
+  <Tab title="PyPI (Stable)">
+    ### Install from PyPI
+
+    Install the stable version with all optional dependencies:
+
+    ```bash
+    pip install -U "qwen-agent[gui,rag,code_interpreter,mcp]"
+    ```
+
+    <Note>
+      The `-U` flag ensures you get the latest version. If you encounter any issues, try running the command without quotes.
+    </Note>
+  </Tab>
+
+  <Tab title="Source (Development)">
+    ### Install from Source
+
+    Clone the repository and install the latest development version:
+
+    ```bash
+    git clone https://github.com/QwenLM/Qwen-Agent.git
+    cd Qwen-Agent
+    pip install -e ./"[gui,rag,code_interpreter,mcp]"
+    ```
+
+    The `-e` flag installs in editable mode, useful for development.
+  </Tab>
+</Tabs>
+
+## Optional Dependencies
+
+Qwen-Agent supports modular installation with optional dependencies for specific features:
+
+<CardGroup cols={2}>
+  <Card title="Minimal Installation" icon="box">
+    ```bash
+    pip install -U qwen-agent
+    ```
+    Includes only core function calling capabilities with these dependencies:
+    - `dashscope>=1.11.0`
+    - `json5`, `jsonlines`, `jsonschema`
+    - `openai`, `pydantic>=2.3.0`
+    - `requests`, `tiktoken`, `pillow`
+  </Card>
+
+  <Card title="GUI Support" icon="window">
+    ```bash
+    pip install -U "qwen-agent[gui]"
+    ```
+    Adds Gradio-based web interface:
+    - `gradio==5.23.1`
+    - `gradio-client==1.8.0`
+    - `modelscope_studio==1.1.7`
+    - `pydantic==2.9.2`
+    
+    <Warning>GUI requires Python 3.10 or higher due to Gradio 5 dependencies.</Warning>
+  </Card>
+
+  <Card title="RAG Support" icon="database">
+    ```bash
+    pip install -U "qwen-agent[rag]"
+    ```
+    Enables Retrieval-Augmented Generation:
+    - `charset-normalizer`
+    - `rank_bm25`, `jieba`, `snowballstemmer`
+    - `beautifulsoup4`
+    - `pdfminer.six`, `pdfplumber`
+    - `python-docx`, `python-pptx`
+    - `pandas`, `tabulate`
+  </Card>
+
+  <Card title="Code Interpreter" icon="code">
+    ```bash
+    pip install -U "qwen-agent[code_interpreter]"
+    ```
+    Enables secure code execution in Docker:
+    - `anyio>=3.7.1`
+    - `fastapi>=0.103.1`
+    - `jupyter>=1.0.0`
+    - `uvicorn>=0.23.2`
+    
+    <Warning>Requires Docker to be installed and running on your system.</Warning>
+  </Card>
+
+  <Card title="MCP Support" icon="plug">
+    ```bash
+    pip install -U "qwen-agent[mcp]"
+    ```
+    Adds Model Context Protocol support:
+    - `mcp`
+    
+    Additional system requirements:
+    - Node.js (latest version)
+    - uv 0.4.18 or higher
+    - Git
+  </Card>
+
+  <Card title="All Features" icon="stars">
+    ```bash
+    pip install -U "qwen-agent[gui,rag,code_interpreter,mcp]"
+    ```
+    Installs all optional dependencies for complete functionality.
+  </Card>
+</CardGroup>
+
+## Model Service Configuration
+
+Qwen-Agent requires a model service to function. You have two options:
+
+### Option 1: DashScope (Alibaba Cloud)
+
+<Steps>
+  <Step title="Get API Key">
+    Sign up for [DashScope](https://help.aliyun.com/zh/dashscope/developer-reference/quick-start) and obtain your API key from the dashboard.
+  </Step>
+
+  <Step title="Set Environment Variable">
+    Configure your API key as an environment variable:
+
+    <CodeGroup>
+      ```bash Linux/macOS
+      export DASHSCOPE_API_KEY="your-api-key-here"
+      ```
+
+      ```bash Windows (CMD)
+      set DASHSCOPE_API_KEY=your-api-key-here
+      ```
+
+      ```powershell Windows (PowerShell)
+      $env:DASHSCOPE_API_KEY="your-api-key-here"
+      ```
+    </CodeGroup>
+
+    <Note>
+      Add this to your shell profile (`.bashrc`, `.zshrc`, etc.) to persist across sessions.
+    </Note>
+  </Step>
+
+  <Step title="Configure in Code">
+    Use DashScope models in your agent configuration:
+
+    ```python
+    llm_cfg = {
+        'model': 'qwen-max-latest',
+        'model_type': 'qwen_dashscope',
+        # 'api_key': 'YOUR_DASHSCOPE_API_KEY',  # Optional if env var is set
+    }
+    ```
+  </Step>
+</Steps>
+
+### Option 2: Self-Hosted Models
+
+Deploy your own OpenAI-compatible model service using open-source Qwen models.
+
+<Tabs>
+  <Tab title="vLLM (High-Throughput GPU)">
+    ### Deploy with vLLM
+
+    Recommended for high-throughput production deployments.
+
+    <Steps>
+      <Step title="Install vLLM">
+        ```bash
+        pip install vllm
+        ```
+      </Step>
+
+      <Step title="Start Server">
+        ```bash
+        python -m vllm.entrypoints.openai.api_server \
+          --model Qwen/Qwen2.5-7B-Instruct \
+          --served-model-name Qwen2.5-7B-Instruct \
+          --host 0.0.0.0 \
+          --port 8000
+        ```
+
+        <Warning>
+          For Qwen3 and QwQ models, **do not** add `--enable-auto-tool-choice` or `--tool-call-parser hermes` parameters. Qwen-Agent will handle tool parsing.
+        </Warning>
+
+        <Note>
+          For Qwen3-Coder, enable both parameters and use `use_raw_api: True` in your configuration.
+        </Note>
+      </Step>
+
+      <Step title="Configure in Code">
+        ```python
+        llm_cfg = {
+            'model': 'Qwen2.5-7B-Instruct',
+            'model_server': 'http://localhost:8000/v1',  # base_url
+            'api_key': 'EMPTY',
+        }
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Ollama (Local CPU+GPU)">
+    ### Deploy with Ollama
+
+    Ideal for local development and CPU+GPU deployments.
+
+    <Steps>
+      <Step title="Install Ollama">
+        Download and install from [ollama.ai](https://ollama.ai)
+      </Step>
+
+      <Step title="Pull Model">
+        ```bash
+        ollama pull qwen2.5:7b
+        ```
+      </Step>
+
+      <Step title="Start Server">
+        ```bash
+        ollama serve
+        ```
+        Server runs on `http://localhost:11434` by default.
+      </Step>
+
+      <Step title="Configure in Code">
+        ```python
+        llm_cfg = {
+            'model': 'qwen2.5:7b',
+            'model_server': 'http://localhost:11434/v1',
+            'api_key': 'EMPTY',
+        }
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="SGLang (Alternative)">
+    ### Deploy with SGLang
+
+    Another option for self-hosted deployments.
+
+    <Steps>
+      <Step title="Install SGLang">
+        ```bash
+        pip install sglang[all]
+        ```
+      </Step>
+
+      <Step title="Start Server">
+        ```bash
+        python -m sglang.launch_server \
+          --model-path Qwen/Qwen2.5-7B-Instruct \
+          --port 8000
+        ```
+      </Step>
+
+      <Step title="Configure in Code">
+        ```python
+        llm_cfg = {
+            'model': 'Qwen2.5-7B-Instruct',
+            'model_server': 'http://localhost:8000/v1',
+            'api_key': 'EMPTY',
+        }
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Docker Setup for Code Interpreter
+
+The Code Interpreter tool requires Docker for secure code execution in isolated containers.
+
+<Steps>
+  <Step title="Install Docker">
+    Download and install Docker Desktop from [docker.com](https://docs.docker.com/desktop/)
+  </Step>
+
+  <Step title="Verify Installation">
+    ```bash
+    docker --version
+    docker ps
+    ```
+  </Step>
+
+  <Step title="Start Docker">
+    Ensure Docker daemon is running before using the Code Interpreter tool.
+  </Step>
+</Steps>
+
+<Warning>
+  **Security Notice**: The Docker-based code interpreter mounts only the specified working directory with basic sandbox isolation. Use with caution in production environments.
+</Warning>
+
+## MCP Additional Setup
+
+For Model Context Protocol (MCP) support, install additional system dependencies:
+
+<CodeGroup>
+  ```bash macOS (Homebrew)
+  brew install uv git sqlite3
+  ```
+
+  ```bash Windows (winget)
+  winget install --id=astral-sh.uv -e
+  winget install git.git sqlite.sqlite
+  ```
+
+  ```bash Linux (apt)
+  # Install Node.js
+  curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+  sudo apt-get install -y nodejs
+  
+  # Install uv
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  
+  # Install git and sqlite (usually pre-installed)
+  sudo apt-get install -y git sqlite3
+  ```
+</CodeGroup>
+
+Verify installations:
+```bash
+node --version
+uv --version
+git --version
+sqlite3 --version
+```
+
+## Verification
+
+Verify your installation by running a simple test:
+
+```python test_installation.py
+import qwen_agent
+from qwen_agent.agents import Assistant
+
+print(f"Qwen-Agent version: {qwen_agent.__version__}")
+print("Installation successful!")
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart Guide" icon="rocket" href="/quickstart">
+    Build your first agent in 5 minutes
+  </Card>
+  
+  <Card title="Examples" icon="code" href="/examples">
+    Explore example implementations
+  </Card>
+  
+  <Card title="API Reference" icon="book" href="/api-reference">
+    Dive into the API documentation
+  </Card>
+  
+  <Card title="GitHub" icon="github" href="https://github.com/QwenLM/Qwen-Agent">
+    View source code and contribute
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="ImportError: cannot import name 'XXX'">
+    This usually indicates missing dependencies. Try reinstalling with all optional features:
+    ```bash
+    pip install -U "qwen-agent[gui,rag,code_interpreter,mcp]" --force-reinstall
+    ```
+  </Accordion>
+
+  <Accordion title="GUI won't start - Python version error">
+    The GUI requires Python 3.10 or higher due to Gradio 5 dependencies. Upgrade Python or use the CLI interface:
+    ```bash
+    python --version  # Check your version
+    ```
+  </Accordion>
+
+  <Accordion title="Docker connection error in Code Interpreter">
+    Ensure Docker is installed and running:
+    ```bash
+    docker ps  # Should not return an error
+    ```
+    On macOS/Windows, make sure Docker Desktop is running.
+  </Accordion>
+
+  <Accordion title="DashScope API Key not recognized">
+    Verify your environment variable is set:
+    ```bash
+    echo $DASHSCOPE_API_KEY  # Linux/macOS
+    echo %DASHSCOPE_API_KEY%  # Windows CMD
+    ```
+    If empty, set it again and restart your terminal/IDE.
+  </Accordion>
+</AccordionGroup>

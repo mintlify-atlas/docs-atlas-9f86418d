@@ -1,0 +1,75 @@
+---
+title: 'Router'
+description: 'Routes queries to specialized agents'
+---
+
+## Overview
+
+`Router` intelligently routes user queries to the most appropriate specialized agent.
+
+## Class Signature
+
+```python
+from qwen_agent.agents import Router
+
+class Router(Assistant, MultiAgentHub):
+    def __init__(
+        self,
+        function_list: Optional[List[Union[str, Dict, BaseTool]]] = None,
+        llm: Optional[Union[Dict, BaseChatModel]] = None,
+        files: Optional[List[str]] = None,
+        name: Optional[str] = None,
+        description: Optional[str] = None,
+        agents: Optional[List[Agent]] = None,
+        rag_cfg: Optional[Dict] = None
+    )
+```
+
+## Parameters
+
+<ParamField path="agents" type="List[Agent]" required>
+  List of specialized agents to route to
+</ParamField>
+
+<ParamField path="llm" type="Union[Dict, BaseChatModel]" required>
+  LLM for routing decisions
+</ParamField>
+
+## Usage Example
+
+```python
+from qwen_agent.agents import Router, Assistant
+
+# Create specialized agents
+agents = [
+    Assistant(
+        name='math_expert',
+        description='Solves mathematical problems',
+        llm={'model': 'qwen-max'},
+        function_list=['code_interpreter']
+    ),
+    Assistant(
+        name='search_expert',
+        description='Searches web for information',
+        llm={'model': 'qwen-max'},
+        function_list=['web_extractor']
+    )
+]
+
+# Create router
+router = Router(
+    llm={'model': 'qwen-max'},
+    agents=agents
+)
+
+messages = [{'role': 'user', 'content': 'What is 15 factorial?'}]
+
+for response in router.run(messages):
+    print(response[-1].content)
+# Router will select math_expert and delegate
+```
+
+## See Also
+
+- [GroupChat](/api/agents/group-chat)
+- [MultiAgentHub](/api/multi-agent-hub)

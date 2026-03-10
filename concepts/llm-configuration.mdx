@@ -1,0 +1,499 @@
+---
+title: 'LLM Configuration'
+description: 'Configure language models in Qwen-Agent'
+---
+
+## Overview
+
+Qwen-Agent supports multiple LLM providers and model types through a unified configuration interface. The framework automatically selects the appropriate model client based on your configuration.
+
+## Basic Configuration
+
+<CodeGroup>
+```python Dictionary Configuration
+from qwen_agent.llm import get_chat_model
+
+# Simple configuration
+llm = get_chat_model({
+    'model': 'qwen-plus',
+    'model_server': 'dashscope',
+    'api_key': 'your-api-key'
+})
+
+# Or use shorthand
+llm = get_chat_model('qwen-plus')
+```
+
+```python Direct Instantiation
+from qwen_agent.llm import QwenChatAtDS
+
+llm = QwenChatAtDS({
+    'model': 'qwen-max',
+    'generate_cfg': {
+        'top_p': 0.8,
+        'temperature': 0.7
+    }
+})
+```
+</CodeGroup>
+
+## Configuration Parameters
+
+### Core Parameters
+
+<ParamField path="model" type="str" required>
+  Model identifier. Examples: `'qwen-plus'`, `'qwen-max'`, `'gpt-4'`
+</ParamField>
+
+<ParamField path="model_server" type="str" optional>
+  Model service endpoint:
+  - `'dashscope'` - Use Alibaba Cloud DashScope
+  - `'http://127.0.0.1:7905/v1'` - Custom OpenAI-compatible endpoint
+  - `'https://api.openai.com/v1'` - OpenAI API
+</ParamField>
+
+<ParamField path="api_key" type="str" optional>
+  API key for authentication. Can also be set via environment variables:
+  - `DASHSCOPE_API_KEY` for DashScope
+  - `OPENAI_API_KEY` for OpenAI
+</ParamField>
+
+<ParamField path="model_type" type="str" optional>
+  Explicitly specify the model type. Auto-detected if not provided.
+  
+  Available types:
+  - `'qwen_dashscope'` - Qwen models via DashScope
+  - `'qwenvl_dashscope'` - Qwen-VL vision models
+  - `'qwenaudio_dashscope'` - Qwen-Audio models
+  - `'oai'` - OpenAI-compatible API
+  - `'qwenvl_oai'` - Vision models via OpenAI API
+  - `'azure'` - Azure OpenAI
+  - `'transformers'` - Local Hugging Face models
+  - `'openvino'` - OpenVINO optimized models
+</ParamField>
+
+<ParamField path="generate_cfg" type="dict" optional>
+  Generation hyperparameters (see below)
+</ParamField>
+
+## Generation Configuration
+
+The `generate_cfg` dictionary controls how the LLM generates responses.
+
+### Common Parameters
+
+<CodeGroup>
+```python Generation Config Example
+llm = get_chat_model({
+    'model': 'qwen-plus',
+    'generate_cfg': {
+        'top_p': 0.8,
+        'temperature': 0.7,
+        'max_tokens': 2000,
+        'max_input_tokens': 6500,
+        'max_retries': 10,
+        'seed': 42,
+        'stop': ['\n\nObservation:', 'END'],
+    }
+})
+```
+</CodeGroup>
+
+<ParamField path="top_p" type="float" default="0.8">
+  Nucleus sampling parameter. Controls diversity by sampling from top probability mass.
+  Range: 0.0 to 1.0
+</ParamField>
+
+<ParamField path="temperature" type="float" default="1.0">
+  Sampling temperature. Higher values increase randomness.
+  Range: 0.0 to 2.0
+</ParamField>
+
+<ParamField path="max_tokens" type="int" optional>
+  Maximum number of tokens to generate in the response
+</ParamField>
+
+<ParamField path="max_input_tokens" type="int" default="6500">
+  Maximum input context length. Messages are automatically truncated if exceeded.
+  Set to -1 to disable truncation.
+</ParamField>
+
+<ParamField path="max_retries" type="int" default="0">
+  Number of retry attempts on service errors. Implements exponential backoff.
+</ParamField>
+
+<ParamField path="seed" type="int" optional>
+  Random seed for reproducible generation. Auto-generated if not provided.
+</ParamField>
+
+<ParamField path="stop" type="List[str]" optional>
+  Stop sequences that halt generation when encountered
+</ParamField>
+
+<ParamField path="cache_dir" type="str" optional>
+  Directory for caching LLM responses. Requires `diskcache` package.
+</ParamField>
+
+### Function Calling Parameters
+
+<ParamField path="parallel_function_calls" type="bool" default="false">
+  Enable parallel execution of multiple function calls in a single response
+</ParamField>
+
+<ParamField path="function_choice" type="str" default="'auto'">
+  Control function calling behavior:
+  - `'auto'` - Model decides whether to call functions
+  - `'none'` - Disable function calling
+  - `'function_name'` - Force call a specific function
+</ParamField>
+
+<ParamField path="thought_in_content" type="bool" default="false">
+  Include reasoning thoughts in the content field along with function calls
+</ParamField>
+
+<ParamField path="fncall_prompt_type" type="str" default="'nous'">
+  Function calling prompt style:
+  - `'nous'` - Nous Research format
+  - `'qwen'` - Qwen-specific format
+</ParamField>
+
+## Model Types
+
+### DashScope Models (Alibaba Cloud)
+
+<CodeGroup>
+```python Qwen Text Models
+# Text generation
+llm = get_chat_model({
+    'model': 'qwen-max',
+    'model_server': 'dashscope'
+})
+
+# Available models:
+# - qwen-max: Most capable
+# - qwen-plus: Balanced performance
+# - qwen-turbo: Fast and efficient
+```
+
+```python Qwen Vision Models
+# Vision-language models
+llm = get_chat_model({
+    'model': 'qwen-vl-max',
+    'model_type': 'qwenvl_dashscope'
+})
+```
+
+```python Qwen Audio Models
+# Audio understanding
+llm = get_chat_model({
+    'model': 'qwen-audio-turbo',
+    'model_type': 'qwenaudio_dashscope'
+})
+```
+</CodeGroup>
+
+**Source Reference:** `qwen_agent/llm/__init__.py:31-100`
+
+### OpenAI-Compatible Models
+
+<CodeGroup>
+```python OpenAI
+llm = get_chat_model({
+    'model': 'gpt-4',
+    'model_server': 'https://api.openai.com/v1',
+    'api_key': 'sk-...'
+})
+```
+
+```python Custom Endpoint
+# Any OpenAI-compatible service
+llm = get_chat_model({
+    'model': 'your-model',
+    'model_server': 'http://localhost:8000/v1'
+})
+```
+
+```python Azure OpenAI
+llm = get_chat_model({
+    'model': 'gpt-4',
+    'azure_endpoint': 'https://your-resource.openai.azure.com/',
+    'api_key': 'your-azure-key'
+})
+```
+</CodeGroup>
+
+### Local Models
+
+<CodeGroup>
+```python Transformers (Hugging Face)
+llm = get_chat_model({
+    'model': 'Qwen/Qwen2.5-7B-Instruct',
+    'model_type': 'transformers',
+    'generate_cfg': {
+        'device_map': 'auto'
+    }
+})
+```
+
+```python OpenVINO
+llm = get_chat_model({
+    'model': 'path/to/openvino/model',
+    'model_type': 'openvino'
+})
+```
+</CodeGroup>
+
+## Using LLM Directly
+
+### Chat Interface
+
+<CodeGroup>
+```python Basic Chat
+from qwen_agent.llm.schema import Message
+
+llm = get_chat_model('qwen-plus')
+
+# Simple query
+responses = llm.chat(
+    messages=[Message(role='user', content='Hello!')],
+    stream=False
+)
+print(responses[0].content)
+```
+
+```python Streaming Chat
+# Stream responses incrementally
+for responses in llm.chat(
+    messages=[Message(role='user', content='Tell me a story')],
+    stream=True
+):
+    # Each iteration yields the full response so far
+    print(responses[-1].content)
+```
+</CodeGroup>
+
+### Function Calling
+
+<CodeGroup>
+```python LLM with Functions
+functions = [{
+    'name': 'get_weather',
+    'description': 'Get current weather',
+    'parameters': {
+        'type': 'object',
+        'properties': {
+            'location': {
+                'type': 'string',
+                'description': 'City name'
+            }
+        },
+        'required': ['location']
+    }
+}]
+
+responses = llm.chat(
+    messages=[Message(role='user', content='What is the weather in Beijing?')],
+    functions=functions,
+    stream=False
+)
+
+# Check for function call
+if responses[0].function_call:
+    print(f"Function: {responses[0].function_call.name}")
+    print(f"Arguments: {responses[0].function_call.arguments}")
+```
+</CodeGroup>
+
+**Source Reference:** `qwen_agent/llm/base.py:118-290`
+
+## Advanced Configuration
+
+### Response Caching
+
+<CodeGroup>
+```python Enable Caching
+import os
+
+llm = get_chat_model({
+    'model': 'qwen-plus',
+    'generate_cfg': {
+        'cache_dir': './llm_cache'  # Requires: pip install diskcache
+    }
+})
+
+# Identical requests will be served from cache
+response1 = llm.chat(messages=[Message(role='user', content='Hello')], stream=False)
+response2 = llm.chat(messages=[Message(role='user', content='Hello')], stream=False)
+# response2 is instant - served from cache
+```
+</CodeGroup>
+
+### Raw API Mode
+
+Bypass Qwen-Agent preprocessing for direct model access:
+
+<CodeGroup>
+```python Raw API
+import os
+os.environ['QWEN_AGENT_USE_RAW_API'] = 'true'
+
+llm = get_chat_model('qwen-plus')
+
+# Or configure per-model
+llm = get_chat_model({
+    'model': 'qwen-plus',
+    'generate_cfg': {
+        'use_raw_api': True
+    }
+})
+```
+</CodeGroup>
+
+**Note:** Raw API mode only supports full streaming (`stream=True, delta_stream=False`)
+
+**Source Reference:** `qwen_agent/llm/base.py:89-223`
+
+### Error Handling
+
+<CodeGroup>
+```python Retry Configuration
+from qwen_agent.llm import ModelServiceError
+
+llm = get_chat_model({
+    'model': 'qwen-plus',
+    'generate_cfg': {
+        'max_retries': 10  # Retry up to 10 times with exponential backoff
+    }
+})
+
+try:
+    responses = llm.chat(messages=[...], stream=False)
+except ModelServiceError as e:
+    print(f"Error code: {e.code}")
+    print(f"Error message: {e.message}")
+```
+</CodeGroup>
+
+## Message Schema
+
+### Message Format
+
+<CodeGroup>
+```python Message Types
+from qwen_agent.llm.schema import Message, ContentItem, FunctionCall
+
+# Text message
+msg = Message(role='user', content='Hello')
+
+# Multimodal message
+msg = Message(
+    role='user',
+    content=[
+        ContentItem(text='What is in this image?'),
+        ContentItem(image='https://example.com/image.jpg')
+    ]
+)
+
+# Assistant message with function call
+msg = Message(
+    role='assistant',
+    content='',
+    function_call=FunctionCall(
+        name='get_weather',
+        arguments='{"location": "Beijing"}'
+    )
+)
+
+# Function result message
+msg = Message(
+    role='function',
+    name='get_weather',
+    content='Temperature: 20°C, Sunny'
+)
+```
+</CodeGroup>
+
+**Source Reference:** `qwen_agent/llm/schema.py:132-164`
+
+### Content Types
+
+Messages can contain multiple content types:
+
+<ParamField path="text" type="str">
+  Plain text content
+</ParamField>
+
+<ParamField path="image" type="str">
+  Image URL or base64-encoded image
+</ParamField>
+
+<ParamField path="file" type="str">
+  File URL or path
+</ParamField>
+
+<ParamField path="audio" type="Union[str, dict]">
+  Audio URL or audio configuration
+</ParamField>
+
+<ParamField path="video" type="Union[str, list]">
+  Video URL or frame list
+</ParamField>
+
+**Source Reference:** `qwen_agent/llm/schema.py:80-129`
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Model Selection" icon="brain">
+    - Use **qwen-max** for complex reasoning tasks
+    - Use **qwen-plus** for balanced performance
+    - Use **qwen-turbo** for speed-critical applications
+    - Use vision models only when processing images
+  </Card>
+  
+  <Card title="Context Management" icon="window-restore">
+    - Set `max_input_tokens` to prevent context overflow
+    - The framework auto-truncates old messages when needed
+    - Keep system messages concise
+    - Consider RAG for large document contexts
+  </Card>
+  
+  <Card title="Performance" icon="gauge-high">
+    - Enable caching for repeated queries
+    - Use streaming for better UX
+    - Configure `max_retries` for production reliability
+    - Use `qwen-turbo` for latency-sensitive apps
+  </Card>
+  
+  <Card title="Function Calling" icon="code">
+    - Use `parallel_function_calls` for independent operations
+    - Set `function_choice='none'` to disable functions temporarily
+    - Always validate function arguments
+    - Handle tool errors gracefully
+  </Card>
+</CardGroup>
+
+## Environment Variables
+
+<ResponseField name="DASHSCOPE_API_KEY" type="string">
+  API key for DashScope services
+</ResponseField>
+
+<ResponseField name="OPENAI_API_KEY" type="string">
+  API key for OpenAI services
+</ResponseField>
+
+<ResponseField name="QWEN_AGENT_USE_RAW_API" type="boolean" default="false">
+  Enable raw API mode globally. Set to `'true'` to enable.
+</ResponseField>
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Agents" icon="robot" href="/concepts/agents">
+    Learn how to use LLMs within agents
+  </Card>
+  <Card title="Function Calling" icon="function" href="/concepts/function-calling">
+    Deep dive into function calling
+  </Card>
+</CardGroup>

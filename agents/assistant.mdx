@@ -1,0 +1,298 @@
+---
+title: "Assistant"
+description: "Versatile agent with RAG capabilities and function calling"
+---
+
+## Overview
+
+The `Assistant` agent is the most widely applicable agent in Qwen-Agent, combining retrieval-augmented generation (RAG) capabilities with function calling. It extends `FnCallAgent` and is perfect for building conversational AI applications that need to access documents and use tools.
+
+<Note>
+The Assistant agent is used as the backend for [Qwen Chat](https://chat.qwen.ai/) and has been battle-tested with millions of users.
+</Note>
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="RAG Integration" icon="book">
+    Built-in document parsing and retrieval for question-answering over files
+  </Card>
+  <Card title="Function Calling" icon="function">
+    Native support for calling tools and external APIs
+  </Card>
+  <Card title="Multi-format Support" icon="file">
+    Process PDF, Word, PowerPoint, HTML, and text documents
+  </Card>
+  <Card title="Memory Management" icon="brain">
+    Automatic conversation history and context management
+  </Card>
+</CardGroup>
+
+## Constructor
+
+```python
+from qwen_agent.agents import Assistant
+
+bot = Assistant(
+    function_list=['code_interpreter', 'image_gen'],
+    llm={'model': 'qwen-max-latest', 'model_type': 'qwen_dashscope'},
+    system_message='You are a helpful assistant.',
+    name='MyAssistant',
+    description='A versatile AI assistant',
+    files=['./document.pdf'],
+    rag_cfg={'lang': 'en', 'max_ref_token': 4000}
+)
+```
+
+### Parameters
+
+<ParamField path="function_list" type="list" >
+  List of tools to enable. Can be tool names (strings), tool configurations (dicts), or tool objects.
+</ParamField>
+
+<ParamField path="llm" type="dict | BaseChatModel">
+  LLM configuration or model object. Include `model`, `model_type`, and optionally `api_key`, `model_server`.
+</ParamField>
+
+<ParamField path="system_message" type="str" default="You are a helpful assistant">
+  System message that defines the agent's behavior and personality.
+</ParamField>
+
+<ParamField path="name" type="str">
+  Agent name for identification in multi-agent scenarios.
+</ParamField>
+
+<ParamField path="description" type="str">
+  Agent description for routing in multi-agent systems.
+</ParamField>
+
+<ParamField path="files" type="list">
+  Initial list of document URLs or file paths to load into memory.
+</ParamField>
+
+<ParamField path="rag_cfg" type="dict">
+  RAG configuration including:
+  - `lang`: Language ('en' or 'zh')
+  - `max_ref_token`: Maximum tokens for retrieved context
+  - `parser_page_size`: Pages per document chunk
+  - `rag_keygen_llm`: LLM for keyword generation
+  - `search_method`: Search strategy ('front_page', 'keywords', 'vector', 'hybrid')
+</ParamField>
+
+## Basic Usage
+
+<Steps>
+  <Step title="Create an Assistant">
+    Initialize the assistant with your desired tools and configuration:
+    
+    ```python
+    from qwen_agent.agents import Assistant
+    
+    llm_cfg = {
+        'model': 'qwen-max-latest',
+        'model_type': 'qwen_dashscope',
+        'api_key': 'YOUR_API_KEY'
+    }
+    
+    bot = Assistant(
+        llm=llm_cfg,
+        system_message='You are a helpful research assistant.',
+        function_list=['code_interpreter'],
+        files=['./research_paper.pdf']
+    )
+    ```
+  </Step>
+  
+  <Step title="Chat with the Assistant">
+    Send messages and receive streaming responses:
+    
+    ```python
+    messages = [{'role': 'user', 'content': 'Summarize the key findings in the paper'}]
+    
+    for response in bot.run(messages=messages):
+        print(response)
+    ```
+  </Step>
+</Steps>
+
+## RAG Example
+
+The Assistant automatically performs retrieval when documents are provided:
+
+```python
+from qwen_agent.agents import Assistant
+
+# Initialize with documents
+bot = Assistant(
+    llm={'model': 'qwen-max-latest', 'model_type': 'qwen_dashscope'},
+    files=[
+        './documents/report1.pdf',
+        './documents/report2.docx',
+        './documents/data.xlsx'
+    ],
+    rag_cfg={
+        'lang': 'en',
+        'max_ref_token': 4000,
+        'search_method': 'hybrid'  # Use hybrid search for better retrieval
+    }
+)
+
+# Ask questions about the documents
+messages = [{
+    'role': 'user',
+    'content': 'What are the main conclusions across all three reports?'
+}]
+
+for response in bot.run(messages=messages):
+    print(response)
+```
+
+## Function Calling Example
+
+Combine document QA with tool usage:
+
+```python
+from qwen_agent.agents import Assistant
+from qwen_agent.tools.base import BaseTool, register_tool
+import json5
+
+# Define a custom tool
+@register_tool('search_database')
+class SearchDatabase(BaseTool):
+    description = 'Search the product database for information'
+    parameters = [{
+        'name': 'query',
+        'type': 'string',
+        'description': 'Search query',
+        'required': True
+    }]
+    
+    def call(self, params: str, **kwargs) -> str:
+        query = json5.loads(params)['query']
+        # Your database search logic
+        return json5.dumps({'results': [...]})
+
+# Create assistant with both RAG and tools
+bot = Assistant(
+    llm={'model': 'qwen-max-latest', 'model_type': 'qwen_dashscope'},
+    function_list=['search_database', 'code_interpreter'],
+    files=['./product_manual.pdf'],
+    system_message='You are a product support assistant with access to manuals and databases.'
+)
+
+messages = [{
+    'role': 'user',
+    'content': 'Check the manual and database for product XYZ specifications'
+}]
+
+for response in bot.run(messages=messages):
+    print(response)
+```
+
+## GUI Integration
+
+Quickly deploy with a web interface:
+
+```python
+from qwen_agent.agents import Assistant
+from qwen_agent.gui import WebUI
+
+bot = Assistant(
+    llm={'model': 'qwen-max-latest', 'model_type': 'qwen_dashscope'},
+    function_list=['code_interpreter'],
+    files=['./data.csv']
+)
+
+chatbot_config = {
+    'prompt.suggestions': [
+        'Analyze the data in the CSV file',
+        'Create a visualization of the trends'
+    ]
+}
+
+WebUI(bot, chatbot_config=chatbot_config).run()
+```
+
+## Advanced Configuration
+
+### Custom RAG Settings
+
+```python
+rag_cfg = {
+    'lang': 'en',
+    'max_ref_token': 8000,  # More context
+    'parser_page_size': 1000,  # Smaller chunks
+    'search_method': 'hybrid',  # Best of keyword + vector
+    'rag_keygen_llm': {  # Separate LLM for keyword generation
+        'model': 'qwen-turbo',
+        'model_type': 'qwen_dashscope'
+    }
+}
+
+bot = Assistant(
+    llm={'model': 'qwen-max-latest', 'model_type': 'qwen_dashscope'},
+    files=['./large_document.pdf'],
+    rag_cfg=rag_cfg
+)
+```
+
+### Multi-turn Conversations
+
+```python
+messages = []
+
+while True:
+    user_input = input('You: ')
+    messages.append({'role': 'user', 'content': user_input})
+    
+    response = []
+    for response in bot.run(messages=messages):
+        # Stream response
+        pass
+    
+    # Add assistant responses to history
+    messages.extend(response)
+    print('Assistant:', response[-1]['content'])
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Document Organization">
+    - Keep documents focused and relevant to avoid irrelevant retrievals
+    - Use descriptive filenames for better source attribution
+    - Pre-process documents to remove unnecessary content
+    - Consider document size limits (very large documents should use ParallelDocQA)
+  </Accordion>
+  
+  <Accordion title="RAG Configuration">
+    - Use `hybrid` search for best retrieval quality
+    - Adjust `max_ref_token` based on your model's context window
+    - Set `lang` correctly for optimal chunking and keyword extraction
+    - Use smaller `parser_page_size` for fine-grained retrieval
+  </Accordion>
+  
+  <Accordion title="Tool Selection">
+    - Only include tools that are relevant to your use case
+    - Provide clear tool descriptions to help the agent choose correctly
+    - Test tool combinations to ensure they work well together
+    - Monitor tool usage patterns to optimize performance
+  </Accordion>
+</AccordionGroup>
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="RAG Guide" icon="book" href="/guides/rag">
+    Learn more about retrieval-augmented generation
+  </Card>
+  <Card title="Custom Tools" icon="wrench" href="/guides/custom-tools">
+    Create your own tools for the Assistant
+  </Card>
+  <Card title="GUI Deployment" icon="window" href="/guides/gui-deployment">
+    Deploy your Assistant with a web interface
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/agents/assistant">
+    Complete API documentation
+  </Card>
+</CardGroup>

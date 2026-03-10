@@ -1,122 +1,155 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Qwen-Agent",
+  "theme": "aspen",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#fbd342",
+    "light": "#3b73a4",
+    "dark": "#e4e3de"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://icons.duckduckgo.com/ip3/pypi.org.ico",
+  "logo": {
+    "light": "https://media.brand.dev/4bc74007-f6b1-49ae-bb02-98086c2a01d2.svg",
+    "dark": "https://media.brand.dev/4bc74007-f6b1-49ae-bb02-98086c2a01d2.svg"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/QwenLM/Qwen-Agent"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/QwenLM/Qwen-Agent"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "concepts/agents",
+              "concepts/llm-configuration",
+              "concepts/tools",
+              "concepts/function-calling",
+              "concepts/memory"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Guides",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "guides/building-agents",
+              "guides/custom-tools",
+              "guides/code-interpreter",
+              "guides/rag",
+              "guides/mcp-integration",
+              "guides/multi-agent-systems",
+              "guides/gui-deployment"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Built-in Agents",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "agents/assistant",
+              "agents/fncall-agent",
+              "agents/react-chat",
+              "agents/doc-qa",
+              "agents/group-chat",
+              "agents/article-agent"
+            ]
+          },
+          {
+            "group": "Built-in Tools",
+            "pages": [
+              "tools/overview",
+              "tools/code-interpreter",
+              "tools/retrieval",
+              "tools/doc-parser",
+              "tools/web-search",
+              "tools/image-generation"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Applications",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Browser Extension",
             "pages": [
-              "api-reference/introduction"
+              "applications/browser-qwen",
+              "applications/browser-setup",
+              "applications/browser-features"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Examples",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "examples/overview",
+              "examples/assistant-demos",
+              "examples/function-calling",
+              "examples/long-document-qa",
+              "examples/multi-agent-chat"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core Classes",
+            "pages": [
+              "api/agent",
+              "api/base-chat-model",
+              "api/base-tool",
+              "api/multi-agent-hub"
+            ]
+          },
+          {
+            "group": "Agent Classes",
+            "pages": [
+              "api/agents/assistant",
+              "api/agents/fncall-agent",
+              "api/agents/react-chat",
+              "api/agents/basic-doc-qa",
+              "api/agents/parallel-doc-qa",
+              "api/agents/group-chat",
+              "api/agents/router"
+            ]
+          },
+          {
+            "group": "LLM Models",
+            "pages": [
+              "api/llm/dashscope",
+              "api/llm/openai",
+              "api/llm/qwen-vl",
+              "api/llm/function-calling"
+            ]
+          },
+          {
+            "group": "Tools",
+            "pages": [
+              "api/tools/code-interpreter",
+              "api/tools/retrieval",
+              "api/tools/doc-parser",
+              "api/tools/web-extractor",
+              "api/tools/mcp-manager"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

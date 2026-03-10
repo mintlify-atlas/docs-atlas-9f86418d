@@ -1,0 +1,61 @@
+---
+title: 'GroupChat'
+description: 'Multi-agent conversation orchestrator'
+---
+
+## Overview
+
+`GroupChat` manages multi-agent conversations with configurable agent selection methods.
+
+## Class Signature
+
+```python
+from qwen_agent.agents import GroupChat
+
+class GroupChat(Agent, MultiAgentHub):
+    def __init__(
+        self,
+        agents: Union[List[Agent], Dict],
+        agent_selection_method: Optional[str] = 'auto',
+        function_list: Optional[List[Union[str, Dict, BaseTool]]] = None,
+        llm: Optional[Union[Dict, BaseChatModel]] = None,
+        **kwargs
+    )
+```
+
+## Parameters
+
+<ParamField path="agents" type="Union[List[Agent], Dict]" required>
+  List of agents or configuration dictionary
+</ParamField>
+
+<ParamField path="agent_selection_method" type="str" default="auto">
+  Selection method: 'auto', 'round_robin', 'random', 'manual'
+</ParamField>
+
+## Usage Example
+
+```python
+from qwen_agent.agents import GroupChat, Assistant
+
+agents = [
+    Assistant(name='researcher', description='Research expert', llm={'model': 'qwen-max'}),
+    Assistant(name='writer', description='Content writer', llm={'model': 'qwen-max'})
+]
+
+group = GroupChat(
+    agents=agents,
+    agent_selection_method='auto',
+    llm={'model': 'qwen-max'}
+)
+
+messages = [{'role': 'user', 'content': 'Write a research article'}]
+
+for response in group.run(messages, max_round=5):
+    print(response[-1].content)
+```
+
+## See Also
+
+- [Router](/api/agents/router)
+- [MultiAgentHub](/api/multi-agent-hub)

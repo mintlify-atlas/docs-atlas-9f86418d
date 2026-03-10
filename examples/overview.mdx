@@ -1,0 +1,339 @@
+---
+title: Examples Overview
+description: Comprehensive guide to Qwen-Agent example applications and demos
+---
+
+Qwen-Agent includes a rich collection of example applications demonstrating various capabilities, from simple function calling to complex multi-agent systems. This guide helps you navigate the examples and understand what each demonstrates.
+
+## Example Categories
+
+<CardGroup cols={2}>
+  <Card title="Assistant Demos" icon="robot" href="/examples/assistant-demos">
+    Pre-built assistants for various tasks including RAG, weather forecasts, and custom tools
+  </Card>
+  <Card title="Function Calling" icon="phone" href="/examples/function-calling">
+    Examples of integrating external functions and APIs with LLMs
+  </Card>
+  <Card title="Multi-Agent Chat" icon="users" href="/examples/multi-agent-chat">
+    Group chat systems with multiple AI agents collaborating
+  </Card>
+  <Card title="Document QA" icon="file-lines" href="/examples/long-document-qa">
+    Long document analysis and question answering systems
+  </Card>
+</CardGroup>
+
+## Quick Start Examples
+
+### Basic Assistant
+
+The simplest example - a RAG-enabled assistant:
+
+```python
+from qwen_agent.agents import Assistant
+from qwen_agent.gui import WebUI
+
+bot = Assistant(
+    llm={'model': 'qwen-plus-latest'},
+    name='Assistant',
+    description='使用RAG检索并回答，支持文件类型：PDF/Word/PPT/TXT/HTML。'
+)
+
+WebUI(bot).run()
+```
+
+This creates a web interface for chatting with documents.
+
+### Function Calling
+
+Basic example of using external functions:
+
+```python
+from qwen_agent.llm import get_chat_model
+import json
+
+def get_weather(location, unit='fahrenheit'):
+    # Your implementation
+    return json.dumps({'location': location, 'temperature': '72'})
+
+llm = get_chat_model({'model': 'qwen-plus-latest'})
+
+messages = [{'role': 'user', 'content': "What's the weather in SF?"}]
+functions = [{
+    'name': 'get_weather',
+    'description': 'Get the current weather',
+    'parameters': {...}
+}]
+
+for response in llm.chat(messages=messages, functions=functions):
+    print(response)
+```
+
+## Example Files
+
+Here's a complete list of available examples:
+
+### Assistant Examples
+
+<AccordionGroup>
+  <Accordion title="assistant_rag.py">
+    Basic RAG (Retrieval-Augmented Generation) assistant that can answer questions about uploaded documents.
+    
+    **Supported formats:** PDF, Word, PPT, TXT, HTML
+  </Accordion>
+  
+  <Accordion title="assistant_weather_bot.py">
+    Weather forecast assistant with image generation and custom knowledge base integration.
+    
+    **Features:** Weather API integration, image generation, document knowledge
+  </Accordion>
+  
+  <Accordion title="assistant_add_custom_tool.py">
+    Demonstrates how to create and register custom tools for use in agents.
+    
+    **Key concepts:** Tool registration, custom implementations, plugin system
+  </Accordion>
+  
+  <Accordion title="assistant_qwen3.py / assistant_qwen3.5.py">
+    Examples specific to Qwen3 and Qwen3.5 models with optimized configurations.
+  </Accordion>
+  
+  <Accordion title="assistant_qwen3_coder.py">
+    Specialized for Qwen3-Coder with native tool call parsing.
+  </Accordion>
+  
+  <Accordion title="assistant_qwq.py">
+    QwQ-32B model demo supporting parallel, multi-step, and multi-turn tool calls.
+  </Accordion>
+  
+  <Accordion title="assistant_mcp_sqlite_bot.py">
+    Model Context Protocol (MCP) integration with SQLite database.
+  </Accordion>
+</AccordionGroup>
+
+### Function Calling Examples
+
+<AccordionGroup>
+  <Accordion title="function_calling.py">
+    Standard function calling example following OpenAI's pattern.
+    
+    **Demonstrates:** Basic function definition, calling, and response handling
+  </Accordion>
+  
+  <Accordion title="function_calling_in_parallel.py">
+    Advanced example showing parallel function execution.
+    
+    **Key feature:** Multiple functions called simultaneously for efficiency
+  </Accordion>
+  
+  <Accordion title="qwen2vl_function_calling.py">
+    Function calling with vision models (Qwen2-VL).
+  </Accordion>
+</AccordionGroup>
+
+### Multi-Agent Examples
+
+<AccordionGroup>
+  <Accordion title="group_chat_demo.py">
+    Comprehensive group chat system with multiple AI agents and human participants.
+    
+    **Features:** Agent creation, role management, multi-turn conversations
+  </Accordion>
+  
+  <Accordion title="multi_agent_router.py">
+    Router-based multi-agent system that delegates tasks to specialized agents.
+    
+    **Agents:** VL assistant, tool assistant, text assistant
+  </Accordion>
+  
+  <Accordion title="group_chat_chess.py">
+    Example of agents playing chess together.
+  </Accordion>
+</AccordionGroup>
+
+### Document Processing Examples
+
+<AccordionGroup>
+  <Accordion title="parallel_doc_qa.py">
+    Parallel document QA for efficient processing of long documents.
+    
+    **Performance:** Faster processing through parallelization
+  </Accordion>
+  
+  <Accordion title="virtual_memory_qa.py">
+    QA system with virtual memory for handling extremely large documents.
+  </Accordion>
+</AccordionGroup>
+
+### Advanced Examples
+
+<AccordionGroup>
+  <Accordion title="react_data_analysis.py">
+    ReAct-style agent for data analysis tasks.
+  </Accordion>
+  
+  <Accordion title="tir_math.py">
+    Tool-Integrated Reasoning with Qwen2.5-Math for mathematical problem solving.
+  </Accordion>
+  
+  <Accordion title="visual_storytelling.py">
+    Generate stories from images using vision models.
+  </Accordion>
+  
+  <Accordion title="long_dialogue.py">
+    Handling long conversation contexts efficiently.
+  </Accordion>
+</AccordionGroup>
+
+## Jupyter Notebooks
+
+Interactive cookbook examples:
+
+<CardGroup cols={2}>
+  <Card title="cookbook_database_manipulation.ipynb" icon="database">
+    Database operations with AI assistance
+  </Card>
+  <Card title="cookbook_drive_guide.ipynb" icon="car">
+    Driving guide application example
+  </Card>
+  <Card title="cookbook_mind_map.ipynb" icon="diagram-project">
+    Generate mind maps from content
+  </Card>
+  <Card title="cookbook_think_with_images.ipynb" icon="image">
+    Vision-based tool calling with Qwen3-VL
+  </Card>
+</CardGroup>
+
+## Running Examples
+
+### Prerequisites
+
+<Steps>
+  <Step title="Install Dependencies">
+    ```bash
+    pip install -U "qwen-agent[gui,rag,code_interpreter]"
+    ```
+  </Step>
+  
+  <Step title="Set API Key">
+    For DashScope:
+    ```bash
+    export DASHSCOPE_API_KEY="your-api-key"
+    ```
+  </Step>
+  
+  <Step title="Navigate to Examples">
+    ```bash
+    cd examples/
+    ```
+  </Step>
+</Steps>
+
+### Running an Example
+
+Most examples support multiple modes:
+
+```bash
+# GUI mode (web interface)
+python assistant_rag.py
+
+# Programmatic mode (edit the file to uncomment test() function)
+python assistant_rag.py
+```
+
+### Common Patterns
+
+Most examples follow this structure:
+
+```python
+def test():
+    # Programmatic usage
+    bot = create_bot()
+    messages = [{'role': 'user', 'content': 'query'}]
+    for response in bot.run(messages):
+        print(response)
+
+def app_gui():
+    # Web UI mode
+    bot = create_bot()
+    WebUI(bot).run()
+
+if __name__ == '__main__':
+    # Uncomment the mode you want
+    # test()
+    app_gui()
+```
+
+## Customization Tips
+
+### Changing Models
+
+All examples allow model customization:
+
+```python
+# Use different DashScope models
+llm = {'model': 'qwen-max'}  # or qwen-plus, qwen-turbo
+
+# Use local models
+llm = {
+    'model': 'Qwen2.5-7B-Instruct',
+    'model_server': 'http://localhost:8000/v1',
+    'api_key': 'EMPTY'
+}
+```
+
+### Adding Custom Tools
+
+See `assistant_add_custom_tool.py` for the complete pattern:
+
+```python
+from qwen_agent.tools.base import BaseTool, register_tool
+
+@register_tool('my_tool')
+class MyTool(BaseTool):
+    description = 'Tool description'
+    parameters = [{
+        'name': 'param1',
+        'type': 'string',
+        'description': 'Parameter description',
+        'required': True
+    }]
+    
+    def call(self, params: str, **kwargs) -> str:
+        # Your implementation
+        return result
+```
+
+### Configuring WebUI
+
+Customize the web interface:
+
+```python
+chatbot_config = {
+    'prompt.suggestions': [
+        {'text': 'Example question 1'},
+        {'text': 'Example question 2'},
+    ],
+    'verbose': True,  # Show detailed logs
+}
+
+WebUI(bot, chatbot_config=chatbot_config).run()
+```
+
+## Next Steps
+
+Explore specific example categories:
+
+<CardGroup cols={2}>
+  <Card title="Assistant Demos" icon="robot" href="/examples/assistant-demos">
+    Detailed guide to assistant examples
+  </Card>
+  <Card title="Function Calling" icon="phone" href="/examples/function-calling">
+    Master function calling patterns
+  </Card>
+  <Card title="Multi-Agent Chat" icon="users" href="/examples/multi-agent-chat">
+    Build collaborative agent systems
+  </Card>
+  <Card title="Document QA" icon="file-lines" href="/examples/long-document-qa">
+    Process long documents efficiently
+  </Card>
+</CardGroup>

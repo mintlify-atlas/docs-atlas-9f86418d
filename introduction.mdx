@@ -1,0 +1,186 @@
+---
+title: "Introduction"
+description: "Build powerful LLM applications with Qwen-Agent framework"
+---
+
+<div style={{
+  background: 'linear-gradient(135deg, #fbd342 0%, #3b73a4 100%)',
+  padding: '60px 40px',
+  borderRadius: '8px',
+  marginBottom: '40px',
+  color: '#4A4A4A'
+}}>
+  <h1 style={{
+    fontSize: '36px',
+    fontWeight: '700',
+    marginBottom: '16px',
+    color: '#FFFFFF'
+  }}>
+    Qwen-Agent
+  </h1>
+  <p style={{
+    fontSize: '20px',
+    lineHeight: '1.6',
+    color: '#FFFFFF',
+    marginBottom: '0'
+  }}>
+    Agent framework for building LLM applications with function calling, RAG, code interpreter, and multi-agent workflows
+  </p>
+</div>
+
+## What is Qwen-Agent?
+
+Qwen-Agent is a comprehensive framework for developing LLM applications based on the instruction following, tool usage, planning, and memory capabilities of Qwen models. It provides both atomic components (LLMs, Tools) and high-level abstractions (Agents, Multi-Agent Systems) to help you build sophisticated AI applications.
+
+<CardGroup cols={2}>
+  <Card title="Function Calling" icon="function" href="/concepts/function-calling">
+    Execute tools and APIs with native function calling support
+  </Card>
+  <Card title="Code Interpreter" icon="code" href="/tools/code-interpreter">
+    Run Python code safely in Docker sandbox environments
+  </Card>
+  <Card title="RAG Support" icon="book" href="/guides/rag">
+    Build knowledge-grounded applications with retrieval-augmented generation
+  </Card>
+  <Card title="Multi-Agent Systems" icon="users" href="/guides/multi-agent-systems">
+    Coordinate multiple agents for complex workflows
+  </Card>
+</CardGroup>
+
+## Key Features
+
+<AccordionGroup>
+  <Accordion title="Function Calling & Parallel Tool Execution">
+    Native support for function calling with parallel tool execution. Agents can intelligently select and execute multiple tools simultaneously to accomplish complex tasks.
+  </Accordion>
+  
+  <Accordion title="Built-in Code Interpreter">
+    Execute Python code in isolated Docker containers with full sandboxing. Perfect for data analysis, visualization, and mathematical computations.
+  </Accordion>
+  
+  <Accordion title="RAG with Document Parsing">
+    Parse and process multiple document formats (PDF, Word, PowerPoint, HTML) with built-in retrieval systems for question-answering over large document collections.
+  </Accordion>
+  
+  <Accordion title="MCP Integration">
+    Support for Model Context Protocol (MCP) to connect with external tools and services through standardized interfaces.
+  </Accordion>
+  
+  <Accordion title="Long Document QA">
+    Handle super-long documents with 1M+ token contexts using advanced RAG solutions that outperform native long-context models.
+  </Accordion>
+  
+  <Accordion title="Browser Extension">
+    BrowserQwen Chrome extension for web page interaction, PDF reading, and content creation based on browsing history.
+  </Accordion>
+</AccordionGroup>
+
+## Quick Example
+
+Here's a simple example of creating an agent with custom tools:
+
+```python
+from qwen_agent.agents import Assistant
+from qwen_agent.tools.base import BaseTool, register_tool
+
+# Define a custom tool
+@register_tool('my_image_gen')
+class MyImageGen(BaseTool):
+    description = 'AI painting service that generates images from text descriptions.'
+    parameters = [{
+        'name': 'prompt',
+        'type': 'string',
+        'description': 'Detailed description of the desired image content',
+        'required': True
+    }]
+
+    def call(self, params: str, **kwargs) -> str:
+        prompt = json5.loads(params)['prompt']
+        # Your image generation logic here
+        return json5.dumps({'image_url': f'https://example.com/{prompt}'})
+
+# Configure the LLM
+llm_cfg = {
+    'model': 'qwen-max-latest',
+    'model_type': 'qwen_dashscope',
+    'generate_cfg': {'top_p': 0.8}
+}
+
+# Create an agent with tools
+bot = Assistant(
+    llm=llm_cfg,
+    system_message='You are a helpful assistant that can generate images.',
+    function_list=['my_image_gen', 'code_interpreter']
+)
+
+# Chat with the agent
+messages = [{'role': 'user', 'content': 'Draw a sunset over mountains'}]
+for response in bot.run(messages=messages):
+    print(response)
+```
+
+## Why Qwen-Agent?
+
+<CardGroup cols={3}>
+  <Card title="Modular Architecture" icon="cubes">
+    Build with composable components: Agents, Tools, LLMs, and Memory systems
+  </Card>
+  <Card title="Production Ready" icon="shield-check">
+    Battle-tested as the backend for Qwen Chat with millions of users
+  </Card>
+  <Card title="Extensible" icon="plug">
+    Easy to add custom tools, agents, and LLM integrations
+  </Card>
+  <Card title="Multi-Model Support" icon="server">
+    Works with Qwen3.5, Qwen3, QwQ, and OpenAI-compatible APIs
+  </Card>
+  <Card title="Rich Tool Ecosystem" icon="toolbox">
+    Built-in tools for web search, document parsing, image generation, and more
+  </Card>
+  <Card title="GUI Support" icon="window">
+    Rapid prototyping with Gradio-based web interfaces
+  </Card>
+</CardGroup>
+
+## Use Cases
+
+- **Conversational AI**: Build chatbots with tool usage and memory
+- **Document Analysis**: Question-answering over large document collections
+- **Code Generation**: Generate and execute code for data analysis and visualization
+- **Web Automation**: Browser-based agents for web scraping and interaction
+- **Multi-Agent Collaboration**: Coordinate multiple specialized agents for complex workflows
+- **Research Assistants**: RAG-powered systems for knowledge retrieval and synthesis
+
+## Get Started
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install Qwen-Agent and set up your environment
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Build your first agent in 5 minutes
+  </Card>
+  <Card title="Core Concepts" icon="lightbulb" href="/concepts/agents">
+    Understand the building blocks of Qwen-Agent
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/agent">
+    Explore the complete API documentation
+  </Card>
+</CardGroup>
+
+## Community & Support
+
+<CardGroup cols={2}>
+  <Card title="GitHub" icon="github" href="https://github.com/QwenLM/Qwen-Agent">
+    View source code and contribute
+  </Card>
+  <Card title="Documentation" icon="book-open" href="https://qwenlm.github.io/Qwen-Agent/en/">
+    Official Qwen-Agent documentation
+  </Card>
+  <Card title="Discord" icon="discord" href="https://discord.gg/CV4E9rpNSD">
+    Join the community discussion
+  </Card>
+  <Card title="Blog" icon="newspaper" href="https://qwenlm.github.io/">
+    Read technical articles and updates
+  </Card>
+</CardGroup>

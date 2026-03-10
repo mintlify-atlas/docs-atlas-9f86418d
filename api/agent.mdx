@@ -1,0 +1,191 @@
+---
+title: 'Agent'
+description: 'Base class for all agents in Qwen-Agent'
+---
+
+## Overview
+
+`Agent` is the abstract base class for all agents in Qwen-Agent. An agent receives messages and provides responses using LLM or Tools. Different agents have distinct workflows for processing messages and generating responses.
+
+## Class Signature
+
+```python
+from qwen_agent import Agent
+
+class Agent(ABC):
+    def __init__(
+        self,
+        function_list: Optional[List[Union[str, Dict, BaseTool]]] = None,
+        llm: Optional[Union[dict, BaseChatModel]] = None,
+        system_message: Optional[str] = DEFAULT_SYSTEM_MESSAGE,
+        name: Optional[str] = None,
+        description: Optional[str] = None,
+        **kwargs
+    )
+```
+
+## Constructor Parameters
+
+<ParamField path="function_list" type="List[Union[str, Dict, BaseTool]]" optional>
+  List of tools to be used by the agent. Can be:
+  - Tool name strings (e.g., `'code_interpreter'`)
+  - Tool configuration dictionaries (e.g., `{'name': 'code_interpreter', 'timeout': 10}`)
+  - Tool objects (e.g., `CodeInterpreter()`)
+</ParamField>
+
+<ParamField path="llm" type="Union[dict, BaseChatModel]" optional>
+  LLM model configuration or LLM model object. For configuration, set:
+  ```python
+  {
+      'model': 'qwen-max',
+      'api_key': 'your-api-key',
+      'model_server': 'dashscope'  # or other model servers
+  }
+  ```
+</ParamField>
+
+<ParamField path="system_message" type="str" optional default="DEFAULT_SYSTEM_MESSAGE">
+  System message for LLM chat that defines the agent's behavior and role
+</ParamField>
+
+<ParamField path="name" type="str" optional>
+  Name of the agent, used for multi-agent scenarios
+</ParamField>
+
+<ParamField path="description" type="str" optional>
+  Description of the agent's capabilities, used for multi-agent routing
+</ParamField>
+
+## Methods
+
+### run
+
+```python
+def run(
+    self,
+    messages: List[Union[Dict, Message]],
+    **kwargs
+) -> Iterator[List[Message]]
+```
+
+Generates responses based on received messages (streaming).
+
+<ParamField path="messages" type="List[Union[Dict, Message]]" required>
+  List of conversation messages
+</ParamField>
+
+<ResponseField name="return" type="Iterator[List[Message]]">
+  Generator yielding response messages
+</ResponseField>
+
+### run_nonstream
+
+```python
+def run_nonstream(
+    self,
+    messages: List[Union[Dict, Message]],
+    **kwargs
+) -> List[Message]
+```
+
+Same as `run()` but returns the complete response directly instead of streaming.
+
+<ParamField path="messages" type="List[Union[Dict, Message]]" required>
+  List of conversation messages
+</ParamField>
+
+<ResponseField name="return" type="List[Message]">
+  Complete response messages
+</ResponseField>
+
+### _run (Abstract)
+
+```python
+@abstractmethod
+def _run(
+    self,
+    messages: List[Message],
+    lang: str = 'en',
+    **kwargs
+) -> Iterator[List[Message]]
+```
+
+Implements the agent's specific workflow. Each agent subclass must implement this method.
+
+<ParamField path="messages" type="List[Message]" required>
+  Processed conversation messages
+</ParamField>
+
+<ParamField path="lang" type="str" default="en">
+  Language for prompts ('en' or 'zh')
+</ParamField>
+
+## Protected Methods
+
+### _call_llm
+
+```python
+def _call_llm(
+    self,
+    messages: List[Message],
+    functions: Optional[List[Dict]] = None,
+    stream: bool = True,
+    extra_generate_cfg: Optional[dict] = None,
+) -> Iterator[List[Message]]
+```
+
+Calls the LLM with the current messages and available functions.
+
+### _call_tool
+
+```python
+def _call_tool(
+    self,
+    tool_name: str,
+    tool_args: Union[str, dict] = '{}',
+    **kwargs
+) -> Union[str, List[ContentItem]]
+```
+
+Executes a tool with the specified arguments.
+
+<ParamField path="tool_name" type="str" required>
+  Name of the tool to execute
+</ParamField>
+
+<ParamField path="tool_args" type="Union[str, dict]" default="{}">
+  Tool parameters as JSON string or dictionary
+</ParamField>
+
+<ResponseField name="return" type="Union[str, List[ContentItem]]">
+  Tool execution result
+</ResponseField>
+
+## Usage Example
+
+```python
+from qwen_agent import Agent
+from qwen_agent.llm.schema import Message
+
+# Create a basic agent subclass
+class BasicAgent(Agent):
+    def _run(self, messages, lang='en', **kwargs):
+        return self._call_llm(messages)
+
+# Initialize agent
+agent = BasicAgent(
+    llm={'model': 'qwen-max', 'api_key': 'your-api-key'},
+    system_message='You are a helpful assistant.'
+)
+
+# Use the agent
+messages = [Message(role='user', content='Hello!')]
+for response in agent.run(messages):
+    print(response[-1].content)
+```
+
+## See Also
+
+- [Assistant](/api/agents/assistant) - RAG-enabled agent
+- [FnCallAgent](/api/agents/fncall-agent) - Function calling agent
+- [ReActChat](/api/agents/react-chat) - ReAct-based agent

@@ -1,80 +1,531 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Build your first Qwen-Agent application in 5 minutes
 ---
 
-## Get started in three steps
+## Introduction
 
-Get your documentation site running locally and make your first customization.
-
-### Step 1: Set up your local environment
-
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+This quickstart guide will help you create a functional AI agent with tool-calling capabilities in just 5 minutes. By the end, you'll have a working agent that can generate images and interact with users.
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  **Prerequisites**: Complete the [installation](/installation) steps and configure your model service (DashScope or self-hosted) before proceeding.
 </Note>
+
+## Your First Agent
+
+Let's build a simple weather assistant that can answer questions about the weather.
+
+<Steps>
+  <Step title="Create Your Project">
+    Create a new directory and Python file for your agent:
+
+    ```bash
+    mkdir my-qwen-agent
+    cd my-qwen-agent
+    touch weather_agent.py
+    ```
+  </Step>
+
+  <Step title="Import Required Modules">
+    Open `weather_agent.py` and add the necessary imports:
+
+    ```python weather_agent.py
+    import os
+    from qwen_agent.agents import Assistant
+    from qwen_agent.gui import WebUI
+    ```
+
+    These imports provide:
+    - `Assistant`: The high-level agent class with built-in tool support
+    - `WebUI`: A Gradio-based interface for interacting with your agent
+  </Step>
+
+  <Step title="Configure the LLM">
+    Set up your language model configuration:
+
+    <CodeGroup>
+      ```python DashScope
+      llm_cfg = {
+          'model': 'qwen-max-latest',
+          'model_type': 'qwen_dashscope',
+          # API key will be read from DASHSCOPE_API_KEY env var
+      }
+      ```
+
+      ```python Self-Hosted (vLLM)
+      llm_cfg = {
+          'model': 'Qwen2.5-7B-Instruct',
+          'model_server': 'http://localhost:8000/v1',
+          'api_key': 'EMPTY',
+      }
+      ```
+
+      ```python Self-Hosted (Ollama)
+      llm_cfg = {
+          'model': 'qwen2.5:7b',
+          'model_server': 'http://localhost:11434/v1',
+          'api_key': 'EMPTY',
+      }
+      ```
+    </CodeGroup>
+
+    <Note>
+      If using DashScope, ensure your `DASHSCOPE_API_KEY` environment variable is set.
+    </Note>
+  </Step>
+
+  <Step title="Create the Agent">
+    Initialize an Assistant agent with a system message:
+
+    ```python weather_agent.py
+    # Create the agent
+    bot = Assistant(
+        llm=llm_cfg,
+        name='Weather Assistant',
+        description='A helpful assistant that provides weather information',
+        system_message='You are a friendly weather assistant. Provide clear and concise weather information when asked.'
+    )
+    ```
+  </Step>
+
+  <Step title="Run the Agent">
+    Add code to interact with your agent:
+
+    <CodeGroup>
+      ```python CLI Interface
+      # Chat loop for command-line interaction
+      messages = []
+      
+      while True:
+          query = input('\nYou: ')
+          if query.lower() in ['exit', 'quit']:
+              break
+              
+          messages.append({'role': 'user', 'content': query})
+          
+          response = []
+          print('Bot: ', end='', flush=True)
+          for response in bot.run(messages=messages):
+              # Stream the response
+              if response:
+                  print(response[-1].get('content', ''), end='', flush=True)
+          
+          messages.extend(response)
+          print()  # New line after response
+      ```
+
+      ```python Web UI
+      # Launch Gradio web interface
+      WebUI(bot).run()
+      ```
+    </CodeGroup>
+  </Step>
+
+  <Step title="Test Your Agent">
+    Run your agent:
+
+    ```bash
+    python weather_agent.py
+    ```
+
+    Try asking questions like:
+    - "What's the weather like today?"
+    - "Tell me about typical weather patterns"
+    - "Should I bring an umbrella?"
+  </Step>
+</Steps>
+
+## Adding Custom Tools
+
+Now let's enhance your agent by adding a custom image generation tool.
+
+<Steps>
+  <Step title="Define a Custom Tool">
+    Add this code before creating your agent:
+
+    ```python weather_agent.py
+    import json
+    import urllib.parse
+    import json5
+    from qwen_agent.tools.base import BaseTool, register_tool
+
+    # Define a custom image generation tool
+    @register_tool('my_image_gen')
+    class MyImageGen(BaseTool):
+        # Description tells the agent what this tool does
+        description = 'AI painting (image generation) service, input text description, and return the image URL drawn based on text information.'
+        
+        # Parameters define the tool's input schema
+        parameters = [{
+            'name': 'prompt',
+            'type': 'string',
+            'description': 'Detailed description of the desired image content, in English',
+            'required': True
+        }]
+
+        def call(self, params: str, **kwargs) -> str:
+            # Parse the parameters generated by the LLM
+            prompt = json5.loads(params)['prompt']
+            prompt = urllib.parse.quote(prompt)
+            
+            # Return the generated image URL
+            return json5.dumps(
+                {'image_url': f'https://image.pollinations.ai/prompt/{prompt}'},
+                ensure_ascii=False
+            )
+    ```
+
+    <Note>
+      The `@register_tool` decorator automatically registers your tool with Qwen-Agent, making it available to all agents.
+    </Note>
+  </Step>
+
+  <Step title="Add Tool to Agent">
+    Update your agent configuration to include the custom tool:
+
+    ```python weather_agent.py
+    bot = Assistant(
+        llm=llm_cfg,
+        name='Creative Assistant',
+        description='An assistant that can generate images',
+        system_message='You are a helpful assistant with image generation capabilities. When users ask for images, use the image generation tool.',
+        function_list=['my_image_gen']  # Add your custom tool
+    )
+    ```
+  </Step>
+
+  <Step title="Test Tool Calling">
+    Run your agent and try:
+    - "Generate an image of a sunset over mountains"
+    - "Create a picture of a cute dog"
+    - "Draw a futuristic cityscape"
+
+    The agent will automatically call your custom tool and return the image URL.
+  </Step>
+</Steps>
+
+## Using Built-in Tools
+
+Qwen-Agent comes with powerful built-in tools like the Code Interpreter.
+
+<Steps>
+  <Step title="Add Code Interpreter">
+    Create a new file `code_agent.py`:
+
+    ```python code_agent.py
+    import os
+    from qwen_agent.agents import Assistant
+    from qwen_agent.gui import WebUI
+
+    llm_cfg = {
+        'model': 'qwen-max-latest',
+        'model_type': 'qwen_dashscope',
+    }
+
+    bot = Assistant(
+        llm=llm_cfg,
+        name='Code Assistant',
+        description='An assistant that can write and execute code',
+        system_message='You are a helpful coding assistant. You can write Python code to solve problems and execute it to provide results.',
+        function_list=['code_interpreter']  # Built-in code execution tool
+    )
+
+    WebUI(bot).run()
+    ```
+
+    <Warning>
+      **Important**: Ensure Docker is installed and running before using the Code Interpreter tool.
+    </Warning>
+  </Step>
+
+  <Step title="Test Code Execution">
+    Run the agent and try:
+    - "Calculate the sum of numbers from 1 to 100"
+    - "Create a bar chart showing sales data: [10, 25, 35, 50]"
+    - "Generate 10 random numbers and find their average"
+
+    The agent will write Python code, execute it securely in a Docker container, and return the results.
+  </Step>
+</Steps>
+
+## Complete Example: Image Generator with Code
+
+Here's a complete, production-ready example combining custom tools and built-in capabilities:
+
+```python complete_agent.py
+import os
+import json
+import urllib.parse
+import json5
+from qwen_agent.agents import Assistant
+from qwen_agent.tools.base import BaseTool, register_tool
+from qwen_agent.gui import WebUI
+
+# Step 1: Define custom image generation tool
+@register_tool('my_image_gen')
+class MyImageGen(BaseTool):
+    description = 'AI painting (image generation) service, input text description, and return the image URL drawn based on text information.'
+    parameters = [{
+        'name': 'prompt',
+        'type': 'string',
+        'description': 'Detailed description of the desired image content, in English',
+        'required': True
+    }]
+
+    def call(self, params: str, **kwargs) -> str:
+        prompt = json5.loads(params)['prompt']
+        prompt = urllib.parse.quote(prompt)
+        return json5.dumps(
+            {'image_url': f'https://image.pollinations.ai/prompt/{prompt}'},
+            ensure_ascii=False
+        )
+
+# Step 2: Configure LLM
+llm_cfg = {
+    'model': 'qwen-max-latest',
+    'model_type': 'qwen_dashscope',
+    'generate_cfg': {
+        'top_p': 0.8
+    }
+}
+
+# Step 3: Create agent with multiple tools
+system_instruction = '''After receiving the user's request, you should:
+- First draw an image using the image generation tool
+- Then write code to download and process the image if requested
+- Provide clear explanations of what you're doing
+
+Be creative and helpful!'''
+
+tools = ['my_image_gen', 'code_interpreter']
+
+bot = Assistant(
+    llm=llm_cfg,
+    system_message=system_instruction,
+    function_list=tools,
+    name='Creative Code Assistant',
+    description='An AI assistant that combines image generation and code execution'
+)
+
+# Step 4: Launch web interface
+if __name__ == '__main__':
+    chatbot_config = {
+        'prompt.suggestions': [
+            'Draw a beautiful landscape with mountains and lakes',
+            'Generate an image of a futuristic robot and analyze it',
+            'Create a picture of a sunset and calculate its average color values',
+        ]
+    }
+    
+    WebUI(bot, chatbot_config=chatbot_config).run()
+```
+
+Run this example:
+```bash
+python complete_agent.py
+```
+
+Then open your browser to the displayed URL (usually `http://localhost:7860`).
+
+## Working with Files
+
+Agents can read and process various file formats:
+
+```python file_agent.py
+import os
+from qwen_agent.agents import Assistant
+
+llm_cfg = {
+    'model': 'qwen-max-latest',
+    'model_type': 'qwen_dashscope',
+}
+
+# Give the agent PDF files to read
+bot = Assistant(
+    llm=llm_cfg,
+    name='Document Assistant',
+    description='An assistant that can read and analyze documents',
+    system_message='You are a document analysis assistant. Read the provided files and answer questions about their content.',
+    files=['./documents/report.pdf', './documents/data.xlsx']  # Files to process
+)
+
+# Ask questions about the files
+messages = [
+    {'role': 'user', 'content': 'Summarize the key points from the report'}
+]
+
+for response in bot.run(messages=messages):
+    print(response)
+```
+
+Supported file formats:
+- PDF (`.pdf`)
+- Word documents (`.docx`)
+- PowerPoint (`.pptx`)
+- Excel (`.xlsx`)
+- Text files (`.txt`, `.md`, `.csv`)
+
+## Advanced Configuration
+
+### Customizing Generation Parameters
+
+```python
+llm_cfg = {
+    'model': 'qwen-max-latest',
+    'model_type': 'qwen_dashscope',
+    'generate_cfg': {
+        'top_p': 0.8,              # Nucleus sampling
+        'max_input_tokens': 58000,  # Maximum context length
+        'fncall_prompt_type': 'nous',  # Function calling template
+    }
+}
+```
+
+### Using Streaming Responses
+
+```python
+from qwen_agent.utils.output_beautify import typewriter_print
+
+messages = [{'role': 'user', 'content': 'Tell me a story'}]
+response_text = ''
+
+for response in bot.run(messages=messages):
+    # Typewriter effect for streaming output
+    response_text = typewriter_print(response, response_text)
+```
+
+### Multi-turn Conversations
+
+```python
+# Maintain conversation history
+messages = []
+
+while True:
+    query = input('You: ')
+    if query.lower() in ['exit', 'quit']:
+        break
+    
+    # Add user message
+    messages.append({'role': 'user', 'content': query})
+    
+    # Get agent response
+    response = []
+    for response in bot.run(messages=messages):
+        pass  # Process streaming response
+    
+    # Add agent response to history
+    messages.extend(response)
+    print(f"Bot: {response[-1].get('content', '')}")
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="MCP Integration" icon="plug" href="/mcp">
+    Connect external tools via Model Context Protocol
+  </Card>
+  
+  <Card title="RAG Tutorial" icon="database" href="/rag">
+    Build retrieval-augmented generation systems
+  </Card>
+  
+  <Card title="Advanced Agents" icon="brain" href="/agents">
+    Explore multi-agent systems and custom workflows
+  </Card>
+  
+  <Card title="API Reference" icon="book" href="/api-reference">
+    Full API documentation
+  </Card>
+</CardGroup>
+
+## Common Patterns
+
+<AccordionGroup>
+  <Accordion title="Function Calling Without Agents">
+    You can use function calling directly with LLM classes:
+
+    ```python
+    from qwen_agent.llm import get_chat_model
+    import json
+
+    llm = get_chat_model({
+        'model': 'qwen-max-latest',
+        'model_server': 'dashscope',
+    })
+
+    functions = [{
+        'name': 'get_weather',
+        'description': 'Get current weather',
+        'parameters': {
+            'type': 'object',
+            'properties': {
+                'location': {
+                    'type': 'string',
+                    'description': 'City name'
+                }
+            },
+            'required': ['location']
+        }
+    }]
+
+    messages = [{'role': 'user', 'content': "What's the weather in Tokyo?"}]
+    
+    for response in llm.chat(messages=messages, functions=functions, stream=True):
+        print(response)
+    ```
+  </Accordion>
+
+  <Accordion title="Custom Agent Classes">
+    Inherit from `Agent` to create specialized agents:
+
+    ```python
+    from qwen_agent.agents import Agent
+
+    class MyCustomAgent(Agent):
+        def _run(self, messages, **kwargs):
+            # Your custom agent logic here
+            # Must yield responses in the expected format
+            pass
+    ```
+  </Accordion>
+
+  <Accordion title="Error Handling">
+    Handle errors gracefully in production:
+
+    ```python
+    try:
+        for response in bot.run(messages=messages):
+            process_response(response)
+    except Exception as e:
+        print(f"Error: {e}")
+        # Implement retry logic or fallback behavior
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Agent not calling tools">
+    Ensure your system message clearly instructs the agent to use tools:
+    ```python
+    system_message='You have access to tools. When appropriate, use them to fulfill user requests.'
+    ```
+  </Accordion>
+
+  <Accordion title="Code Interpreter fails">
+    Check that Docker is running:
+    ```bash
+    docker ps  # Should not return an error
+    ```
+  </Accordion>
+
+  <Accordion title="Streaming output issues">
+    Make sure you're iterating through the generator:
+    ```python
+    for response in bot.run(messages=messages):
+        # Process each chunk
+        pass
+    ```
+  </Accordion>
+</AccordionGroup>

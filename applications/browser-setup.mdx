@@ -1,0 +1,169 @@
+---
+title: Setup BrowserQwen
+description: Installation and configuration guide for the BrowserQwen Chrome extension
+---
+
+This guide walks you through setting up BrowserQwen, including deploying the local database service and installing the Chrome extension.
+
+## Prerequisites
+
+- Chrome browser
+- Python 3.8 or higher
+- Qwen-Agent installed
+- API access to DashScope or a self-hosted model service
+
+## Step 1: Deploy Local Database Service
+
+The local database service manages your browsing history and conversation history. This service must be running on the same machine where you use Chrome.
+
+### Using DashScope Model Service
+
+If you're using Alibaba Cloud's DashScope:
+
+<Steps>
+  <Step title="Set up API Key">
+    Obtain your DashScope API key from [DashScope Console](https://dashscope.console.aliyun.com/)
+  </Step>
+  
+  <Step title="Start the Database Service">
+    Run the following command:
+    
+    ```bash
+    python run_server.py --llm qwen-max --model_server dashscope --workstation_port 7864 --api_key YOUR_DASHSCOPE_API_KEY
+    ```
+    
+    Replace `YOUR_DASHSCOPE_API_KEY` with your actual API key.
+  </Step>
+  
+  <Step title="Choose Model">
+    The `--llm` parameter accepts various models in increasing order of resource consumption:
+    
+    - `qwen1.5-7b-chat` / `qwen1.5-14b-chat` / `qwen1.5-72b-chat`
+    - `qwen-turbo`
+    - `qwen-plus`
+    - `qwen-max` (recommended)
+  </Step>
+</Steps>
+
+### Using Self-Hosted Model Service
+
+If you're using your own model service (e.g., vLLM, Ollama):
+
+<Steps>
+  <Step title="Deploy Your Model">
+    Deploy your model using vLLM or another OpenAI-compatible service. For example, with vLLM:
+    
+    ```bash
+    python -m vllm.entrypoints.openai.api_server \
+      --model Qwen/Qwen1.5-72B-Chat \
+      --host localhost \
+      --port 8000
+    ```
+  </Step>
+  
+  <Step title="Start the Database Service">
+    Point to your model service:
+    
+    ```bash
+    python run_server.py \
+      --llm Qwen1.5-72B-Chat \
+      --model_server http://localhost:8000/v1 \
+      --workstation_port 7864 \
+      --api_key EMPTY
+    ```
+    
+    <Note>
+      Replace `{MODEL}`, `{API_BASE}`, and `{API_KEY}` with your actual values.
+    </Note>
+  </Step>
+</Steps>
+
+### Verify Service is Running
+
+Once the service is running, you can access the Workstation interface at:
+
+```
+http://127.0.0.1:7864/
+```
+
+This gives you access to:
+- Editor mode for long-form content creation
+- Chat mode for multi-document QA
+
+## Step 2: Install Browser Extension
+
+Now install the BrowserQwen Chrome extension:
+
+<Steps>
+  <Step title="Open Chrome Extensions Page">
+    Navigate to Chrome's extensions page:
+    
+    ```
+    chrome://extensions/
+    ```
+    
+    Or use the menu: **More tools** → **Extensions**
+  </Step>
+  
+  <Step title="Enable Developer Mode">
+    Toggle **Developer mode** in the top right corner to ON
+  </Step>
+  
+  <Step title="Load Extension">
+    Click **Load unpacked** and select the `browser_qwen` directory from your Qwen-Agent installation
+    
+    <Note>
+      The `browser_qwen` directory is located in the root of the Qwen-Agent repository.
+    </Note>
+  </Step>
+  
+  <Step title="Pin Extension">
+    Click the extensions icon (puzzle piece) in Chrome's toolbar and pin BrowserQwen for easy access
+  </Step>
+</Steps>
+
+<Warning>
+  After installing the extension, **refresh any open web pages** for the extension to take effect on those pages.
+</Warning>
+
+## Using BrowserQwen
+
+Once both the service and extension are installed:
+
+<Steps>
+  <Step title="Add Page to Reading List">
+    On any webpage or PDF, click the **Add to Qwen's Reading List** button that appears on the screen. This authorizes Qwen to analyze the page in the background.
+  </Step>
+  
+  <Step title="Start Chatting">
+    Click the BrowserQwen icon in your browser's toolbar to open the chat interface and start asking questions about the current page or your browsing history.
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Extension not appearing after installation">
+    - Make sure Developer mode is enabled
+    - Verify you selected the correct `browser_qwen` directory
+    - Try restarting Chrome
+  </Accordion>
+  
+  <Accordion title="Can't connect to database service">
+    - Ensure the `run_server.py` process is still running
+    - Check that port 7864 is not blocked by firewall
+    - Verify the service is accessible at http://127.0.0.1:7864/
+  </Accordion>
+  
+  <Accordion title="Extension doesn't work on current page">
+    - Refresh the page after installing the extension
+    - Some pages (like chrome:// URLs) don't allow extensions
+    - Check browser console for errors
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<Card title="Explore Features" icon="sparkles" href="/applications/browser-features">
+  Learn about all the features and capabilities of BrowserQwen
+</Card>

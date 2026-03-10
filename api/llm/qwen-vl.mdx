@@ -1,0 +1,65 @@
+---
+title: 'Qwen-VL'
+description: 'Multimodal vision-language models'
+---
+
+## Overview
+
+Qwen Vision-Language models that support images, videos, and audio inputs.
+
+## Class Signature
+
+```python
+from qwen_agent.llm import get_chat_model
+
+llm = get_chat_model({
+    'model': 'qwen-vl-max',
+    'model_type': 'qwenvl_dashscope',
+    'api_key': 'your-api-key'
+})
+```
+
+## Configuration
+
+<ParamField path="model" type="str" required>
+  Model: 'qwen-vl-max', 'qwen-vl-plus', 'qwen-vl-ocr'
+</ParamField>
+
+<ParamField path="model_type" type="str" required>
+  Must be 'qwenvl_dashscope'
+</ParamField>
+
+## Usage Example
+
+```python
+from qwen_agent.llm import get_chat_model
+from qwen_agent.llm.schema import Message, ContentItem
+
+llm = get_chat_model({
+    'model': 'qwen-vl-max',
+    'model_type': 'qwenvl_dashscope',
+    'api_key': 'your-api-key'
+})
+
+# Image input
+messages = [
+    Message(role='user', content=[
+        ContentItem(text='What is in this image?'),
+        ContentItem(image='https://example.com/image.jpg')
+    ])
+]
+
+for response in llm.chat(messages=messages):
+    print(response[-1].content)
+```
+
+## Supported Inputs
+
+- **Images**: URLs or local file paths
+- **Videos**: Video file URLs
+- **Audio**: Audio files (select models)
+
+## See Also
+
+- [BaseChatModel](/api/base-chat-model)
+- [Qwen DashScope](/api/llm/dashscope)

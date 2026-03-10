@@ -1,0 +1,185 @@
+---
+title: Tools Overview
+description: Built-in tools available in Qwen-Agent for extending agent capabilities
+---
+
+Qwen-Agent provides a comprehensive set of built-in tools that agents can use to perform various tasks. These tools are registered in the `TOOL_REGISTRY` and can be easily integrated into your agents.
+
+## Available Tools
+
+### Code Execution
+
+<Card title="Code Interpreter" icon="code" href="/tools/code-interpreter">
+  Execute Python code in a sandboxed Docker environment with support for data analysis and visualization.
+</Card>
+
+<Card title="Python Executor" icon="python">
+  Direct Python code execution without Docker isolation (use with caution).
+</Card>
+
+### Document Processing
+
+<Card title="Doc Parser" icon="file-lines" href="/tools/doc-parser">
+  Parse and extract content from various document formats with chunking support.
+</Card>
+
+<Card title="Simple Doc Parser" icon="file">
+  Basic document parsing without chunking - extracts raw content from files.
+</Card>
+
+<Card title="Retrieval (RAG)" icon="search" href="/tools/retrieval">
+  Retrieve relevant content from documents using RAG techniques with multiple search strategies.
+</Card>
+
+### Web & Search
+
+<Card title="Web Search" icon="globe" href="/tools/web-search">
+  Search the internet using Serper API integration.
+</Card>
+
+<Card title="Web Extractor" icon="browser">
+  Extract and parse content from web pages.
+</Card>
+
+<Card title="Image Search" icon="image">
+  Search for images on the internet.
+</Card>
+
+### Image Processing
+
+<Card title="Image Generation" icon="wand-magic-sparkles" href="/tools/image-generation">
+  Generate images from text descriptions using LLM-based image generation.
+</Card>
+
+<Card title="Image Zoom (Qwen3VL)" icon="magnifying-glass">
+  Zoom into specific regions of images using Qwen3VL capabilities.
+</Card>
+
+### Search Tools
+
+<Card title="Vector Search" icon="vector-square">
+  Semantic search using vector embeddings.
+</Card>
+
+<Card title="Keyword Search" icon="key">
+  BM25-based keyword search for document retrieval.
+</Card>
+
+<Card title="Hybrid Search" icon="layer-group">
+  Combined vector and keyword search for improved retrieval.
+</Card>
+
+<Card title="Front Page Search" icon="newspaper">
+  Search based on document front matter and metadata.
+</Card>
+
+### Storage & Utilities
+
+<Card title="Storage" icon="database">
+  Persistent key-value storage for caching and data management.
+</Card>
+
+<Card title="MCP Manager" icon="plug">
+  Model Context Protocol integration for external tool connectivity.
+</Card>
+
+<Card title="Extract Doc Vocabulary" icon="book-open">
+  Extract vocabulary and key terms from documents.
+</Card>
+
+<Card title="Amap Weather" icon="cloud-sun">
+  Get weather information using Amap API (Chinese service).
+</Card>
+
+## Tool Registry
+
+All tools are registered in the `TOOL_REGISTRY` dictionary, which maps tool names to their implementation classes:
+
+```python
+from qwen_agent.tools import TOOL_REGISTRY
+
+# List all available tools
+print(TOOL_REGISTRY.keys())
+
+# Get a specific tool class
+CodeInterpreterClass = TOOL_REGISTRY['code_interpreter']
+```
+
+## Using Tools with Agents
+
+Tools can be integrated into agents by specifying their names in the `function_list` parameter:
+
+```python
+from qwen_agent.agents import Assistant
+
+bot = Assistant(
+    llm={'model': 'qwen-max'},
+    function_list=['code_interpreter', 'retrieval', 'web_search']
+)
+
+messages = [{'role': 'user', 'content': 'Analyze this data and search for related information'}]
+for response in bot.run(messages=messages):
+    print(response)
+```
+
+## Creating Custom Tools
+
+You can create custom tools by extending the `BaseTool` class and registering them:
+
+```python
+from qwen_agent.tools.base import BaseTool, register_tool
+import json5
+
+@register_tool('my_custom_tool')
+class MyCustomTool(BaseTool):
+    description = 'Description of what this tool does'
+    parameters = {
+        'type': 'object',
+        'properties': {
+            'param1': {
+                'type': 'string',
+                'description': 'Description of param1'
+            }
+        },
+        'required': ['param1']
+    }
+    
+    def call(self, params: str, **kwargs) -> str:
+        params_dict = json5.loads(params)
+        # Implement your tool logic here
+        result = f"Processed: {params_dict['param1']}"
+        return result
+```
+
+## Tool Base Classes
+
+### BaseTool
+
+The base class for all tools. Provides:
+- Parameter validation
+- JSON schema support
+- Abstract `call()` method for implementation
+
+### BaseToolWithFileAccess
+
+Extends `BaseTool` with file handling capabilities:
+- Automatic working directory management
+- Remote file downloading
+- File caching
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Code Interpreter" icon="code" href="/tools/code-interpreter">
+    Learn about executing Python code safely
+  </Card>
+  <Card title="Retrieval" icon="search" href="/tools/retrieval">
+    Implement RAG for document Q&A
+  </Card>
+  <Card title="Doc Parser" icon="file-lines" href="/tools/doc-parser">
+    Parse and chunk documents
+  </Card>
+  <Card title="Web Search" icon="globe" href="/tools/web-search">
+    Search the web from your agents
+  </Card>
+</CardGroup>

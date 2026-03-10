@@ -1,0 +1,310 @@
+---
+title: "ArticleAgent"
+description: "Content creation agent for writing articles"
+---
+
+## Overview
+
+`ArticleAgent` is a specialized agent for writing articles and long-form content. It extends the `Assistant` agent with capabilities for both creating new articles from scratch and continuing existing content based on reference materials.
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Full Article Writing" icon="file-pen">
+    Create complete articles on specified topics
+  </Card>
+  <Card title="Content Continuation" icon="arrow-right">
+    Extend existing content with coherent additions
+  </Card>
+  <Card title="Research Integration" icon="magnifying-glass">
+    Incorporate reference materials into writing
+  </Card>
+  <Card title="Structured Output" icon="list">
+    Generate well-organized, thematic content
+  </Card>
+</CardGroup>
+
+## Constructor
+
+```python
+from qwen_agent.agents.article_agent import ArticleAgent
+
+agent = ArticleAgent(
+    llm={'model': 'qwen-max-latest', 'model_type': 'qwen_dashscope'},
+    system_message='You are a skilled article writer.',
+    files=['./reference1.pdf', './reference2.docx'],
+    rag_cfg={'lang': 'en', 'max_ref_token': 4000}
+)
+```
+
+### Parameters
+
+ArticleAgent inherits all parameters from `Assistant`:
+
+<ParamField path="function_list" type="list">
+  Optional tools (usually not needed for article writing).
+</ParamField>
+
+<ParamField path="llm" type="dict | BaseChatModel">
+  LLM configuration for writing.
+</ParamField>
+
+<ParamField path="system_message" type="str">
+  Instructions for the agent's writing style.
+</ParamField>
+
+<ParamField path="files" type="list">
+  Reference materials to incorporate into writing.
+</ParamField>
+
+<ParamField path="rag_cfg" type="dict">
+  RAG configuration for reference material retrieval.
+</ParamField>
+
+## Basic Usage
+
+### Write a Full Article
+
+```python
+from qwen_agent.agents.article_agent import ArticleAgent
+
+agent = ArticleAgent(
+    llm={'model': 'qwen-max-latest', 'model_type': 'qwen_dashscope'},
+    system_message='You are an expert technical writer.'
+)
+
+messages = [{
+    'role': 'user',
+    'content': 'Write a comprehensive article about machine learning basics'
+}]
+
+for response in agent.run(messages=messages, lang='en', full_article=True):
+    print(response[-1]['content'])
+```
+
+### Continue Existing Content
+
+```python
+from qwen_agent.agents.article_agent import ArticleAgent
+
+agent = ArticleAgent(
+    llm={'model': 'qwen-max-latest', 'model_type': 'qwen_dashscope'}
+)
+
+existing_content = """
+# Introduction to Neural Networks
+
+Neural networks are computational models inspired by the human brain...
+"""
+
+messages = [{
+    'role': 'user',
+    'content': f'Continue this article:\n\n{existing_content}\n\nAdd a section about training neural networks.'
+}]
+
+for response in agent.run(messages=messages, lang='en', full_article=False):
+    print(response[-1]['content'])
+```
+
+## Writing with Reference Materials
+
+```python
+from qwen_agent.agents.article_agent import ArticleAgent
+
+# Load reference documents
+agent = ArticleAgent(
+    llm={'model': 'qwen-max-latest', 'model_type': 'qwen_dashscope'},
+    files=[
+        './research_paper1.pdf',
+        './research_paper2.pdf',
+        './dataset_documentation.pdf'
+    ],
+    rag_cfg={
+        'lang': 'en',
+        'max_ref_token': 8000,  # More context for research
+        'search_method': 'hybrid'
+    },
+    system_message='You are a research writer. Cite sources when using information.'
+)
+
+messages = [{
+    'role': 'user',
+    'content': 'Write an article summarizing the key findings from the research papers'
+}]
+
+for response in agent.run(messages=messages, lang='en', full_article=True):
+    content = response[-1]['content']
+    if 'Search for relevant information' in content:
+        print('Researching references...')
+    else:
+        print(content)
+```
+
+## Writing Workflow
+
+<Steps>
+  <Step title="Research Phase">
+    The agent searches reference materials for relevant information:
+    ```
+    > Search for relevant information:
+    [Retrieved context from documents]
+    ```
+  </Step>
+  
+  <Step title="Writing Phase">
+    The agent generates content based on the query and references:
+    ```
+    > Writing Text:
+    [Generated article content]
+    ```
+  </Step>
+  
+  <Step title="Streaming Output">
+    Content is streamed token by token for real-time display.
+  </Step>
+</Steps>
+
+## Advanced Configuration
+
+### Custom Writing Style
+
+```python
+agent = ArticleAgent(
+    llm={'model': 'qwen-max-latest', 'model_type': 'qwen_dashscope'},
+    system_message="""
+    You are a technical writer specializing in developer documentation.
+    
+    Guidelines:
+    - Use clear, concise language
+    - Include code examples where appropriate
+    - Structure content with headers and sections
+    - Use bullet points for lists
+    - Explain technical concepts simply
+    """
+)
+```
+
+### Multi-Language Support
+
+```python
+# English article
+messages_en = [{'role': 'user', 'content': 'Write about AI safety'}]
+for response in agent.run(messages=messages_en, lang='en', full_article=True):
+    print(response[-1]['content'])
+
+# Chinese article  
+messages_zh = [{'role': 'user', 'content': '写一篇关于AI安全的文章'}]
+for response in agent.run(messages=messages_zh, lang='zh', full_article=True):
+    print(response[-1]['content'])
+```
+
+## Use Cases
+
+### Technical Blog Posts
+
+```python
+agent = ArticleAgent(
+    llm={'model': 'qwen-max-latest', 'model_type': 'qwen_dashscope'},
+    function_list=['code_interpreter'],  # For code examples
+    system_message='You are a developer advocate writing technical blog posts.'
+)
+
+messages = [{
+    'role': 'user',
+    'content': 'Write a blog post about async/await in Python with code examples'
+}]
+
+for response in agent.run(messages=messages, full_article=True):
+    print(response[-1]['content'])
+```
+
+### Research Summaries
+
+```python
+agent = ArticleAgent(
+    llm={'model': 'qwen-max-latest', 'model_type': 'qwen_dashscope'},
+    files=['./research/*.pdf'],
+    rag_cfg={'lang': 'en', 'max_ref_token': 12000}
+)
+
+messages = [{
+    'role': 'user',
+    'content': 'Write a literature review summarizing these research papers'
+}]
+
+for response in agent.run(messages=messages, full_article=True):
+    print(response[-1]['content'])
+```
+
+### Content Expansion
+
+```python
+outline = """
+# Guide to Docker
+
+## 1. Introduction
+## 2. Installation  
+## 3. Basic Commands
+## 4. Dockerfile Basics
+## 5. Docker Compose
+"""
+
+messages = [{
+    'role': 'user',
+    'content': f'Expand this outline into a full guide:\n{outline}'
+}]
+
+for response in agent.run(messages=messages, full_article=True):
+    print(response[-1]['content'])
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Content Planning">
+    - Provide clear topics or outlines
+    - Specify the target audience
+    - Indicate desired length or depth
+    - Define the article's purpose
+  </Accordion>
+  
+  <Accordion title="Reference Materials">
+    - Use relevant, high-quality sources
+    - Organize references by topic
+    - Ensure references are accessible
+    - Set appropriate `max_ref_token`
+  </Accordion>
+  
+  <Accordion title="Writing Style">
+    - Customize system_message for your needs
+    - Specify formatting preferences
+    - Request specific structures (headers, lists)
+    - Iterate with follow-up prompts
+  </Accordion>
+</AccordionGroup>
+
+## Comparison: Full Article vs Continue Writing
+
+| Mode | `full_article=True` | `full_article=False` |
+|------|---------------------|---------------------|
+| Use Case | Create complete articles | Extend existing content |
+| Input | Topic or outline | Existing text + direction |
+| Output | Full article | Additional paragraphs/sections |
+| Agent Used | WriteFromScratch | ContinueWriting |
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Assistant Agent" icon="robot" href="/agents/assistant">
+    Base agent with RAG capabilities
+  </Card>
+  <Card title="RAG Guide" icon="book" href="/guides/rag">
+    Learn about document retrieval
+  </Card>
+  <Card title="BrowserQwen" icon="chrome" href="/applications/browser-qwen">
+    Browser extension for article writing
+  </Card>
+  <Card title="GUI Deployment" icon="window" href="/guides/gui-deployment">
+    Deploy with a web interface
+  </Card>
+</CardGroup>
