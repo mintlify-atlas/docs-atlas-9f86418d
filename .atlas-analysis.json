@@ -1,0 +1,173 @@
+{
+  "projectType": "framework",
+  "projectName": "Qwen-Agent",
+  "projectDescription": "Agent framework for building LLM applications with function calling, RAG, code interpreter, and multi-agent workflows",
+  "theme": "aspen",
+  "primaryColor": "#fbd342",
+  "lightColor": "#3b73a4",
+  "darkColor": "#e4e3de",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/agents",
+              "concepts/llm-configuration",
+              "concepts/tools",
+              "concepts/function-calling",
+              "concepts/memory"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/building-agents",
+              "guides/custom-tools",
+              "guides/code-interpreter",
+              "guides/rag",
+              "guides/mcp-integration",
+              "guides/multi-agent-systems",
+              "guides/gui-deployment"
+            ]
+          },
+          {
+            "group": "Built-in Agents",
+            "pages": [
+              "agents/assistant",
+              "agents/fncall-agent",
+              "agents/react-chat",
+              "agents/doc-qa",
+              "agents/group-chat",
+              "agents/article-agent"
+            ]
+          },
+          {
+            "group": "Built-in Tools",
+            "pages": [
+              "tools/overview",
+              "tools/code-interpreter",
+              "tools/retrieval",
+              "tools/doc-parser",
+              "tools/web-search",
+              "tools/image-generation"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Applications",
+        "groups": [
+          {
+            "group": "Browser Extension",
+            "pages": [
+              "applications/browser-qwen",
+              "applications/browser-setup",
+              "applications/browser-features"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/overview",
+              "examples/assistant-demos",
+              "examples/function-calling",
+              "examples/long-document-qa",
+              "examples/multi-agent-chat"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core Classes",
+            "pages": [
+              "api/agent",
+              "api/base-chat-model",
+              "api/base-tool",
+              "api/multi-agent-hub"
+            ]
+          },
+          {
+            "group": "Agent Classes",
+            "pages": [
+              "api/agents/assistant",
+              "api/agents/fncall-agent",
+              "api/agents/react-chat",
+              "api/agents/basic-doc-qa",
+              "api/agents/parallel-doc-qa",
+              "api/agents/group-chat",
+              "api/agents/router"
+            ]
+          },
+          {
+            "group": "LLM Models",
+            "pages": [
+              "api/llm/dashscope",
+              "api/llm/openai",
+              "api/llm/qwen-vl",
+              "api/llm/function-calling"
+            ]
+          },
+          {
+            "group": "Tools",
+            "pages": [
+              "api/tools/code-interpreter",
+              "api/tools/retrieval",
+              "api/tools/doc-parser",
+              "api/tools/web-extractor",
+              "api/tools/mcp-manager"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Function calling and parallel tool execution",
+    "Built-in code interpreter with Docker sandbox",
+    "RAG with document parsing and retrieval",
+    "MCP (Model Context Protocol) integration",
+    "Multi-agent collaboration with GroupChat",
+    "Browser extension (BrowserQwen) for web interaction",
+    "Long document QA supporting 1M+ token contexts",
+    "Gradio-based GUI for rapid prototyping",
+    "Support for Qwen3.5, Qwen3, QwQ, and other models",
+    "Built-in tools for web search, image generation, and more"
+  ],
+  "publicApiSurface": [
+    "Agent",
+    "BasicAgent",
+    "Assistant",
+    "FnCallAgent",
+    "ReActChat",
+    "DocQAAgent",
+    "ParallelDocQA",
+    "GroupChat",
+    "GroupChatAutoRouter",
+    "Router",
+    "MultiAgentHub",
+    "BaseChatModel",
+    "BaseTool",
+    "CodeInterpreter",
+    "Retrieval",
+    "DocParser",
+    "WebExtractor",
+    "MCPManager",
+    "WebUI",
+    "get_chat_model",
+    "register_tool"
+  ]
+}
